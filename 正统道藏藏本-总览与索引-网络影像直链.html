@@ -181,11 +181,8 @@ window.addEventListener('message', e => {
     zoneTitleEl.textContent = d.title || '';
     zState = { coll:d.coll, page:d.page||1, pages:d.pages||0 };
     zoneListEl.className = 'zone-list' + (d.grid ? ' grid' : '');
-    const tmp = document.createElement('div');
-    tmp.innerHTML = d.html || '';
-    tmp.querySelectorAll('[onclick]').forEach(el => el.removeAttribute('onclick'));
-    zoneListEl.innerHTML = '';
-    zoneListEl.appendChild(tmp);
+    zoneListEl.innerHTML = d.html || '';
+    zoneListEl.querySelectorAll('[onclick]').forEach(el => el.removeAttribute('onclick'));
     zonePagerRewrite();
     const on = zoneListEl.querySelector('.on');
     if(on && on.scrollIntoView) on.scrollIntoView({block:'nearest'});

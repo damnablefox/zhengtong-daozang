@@ -471,7 +471,7 @@ function vsRender(){
     const jn = units.map(u => u[1]).filter(i2 => i2 != null).map(i2 => NAMES[i2])[0] || '';
     const vols = units.map(u => u[0]).filter(Boolean).join('、');
     const l2 = [jn, vols].filter(Boolean).join(' ');
-    return `<button class="vs-item${gi === VS.cur ? ' on' : ''}" type="button" onclick="openCover(${x[1]})">`
+    return `<button class="vs-item${gi === VS.cur ? ' on' : ''}" type="button" onclick="openCover(${x[1]})" data-zt="${x[1]}">`
       + `<span class="l1">${esc(BOOKS[x[0]])} 第 ${p4(x[1])} 冊</span>`
       + `<span class="l2">${esc(l2)}</span>`
       + `<span class="l3">${esc(BOOKS[x[0]] + x[5])}</span></button>`;
@@ -484,15 +484,33 @@ function vsRender(){
     : '';
   const on = box.querySelector('.vs-item.on');
   if(on && on.scrollIntoView) on.scrollIntoView({ block:'nearest' });
+  ztZone();
 }
 function vsPage(n){ VS.page = n; vsRender(); }
 
+/* ── 合覽版側欄分區同步 ── */
+function ztEmbedded(){ try { return document.body.classList.contains('zt-embedded'); } catch(e){ return false; } }
+function ztZone(){
+  if(!ztEmbedded()) return;
+  const box=$('#vsList'); const view=$('#coverView');
+  if(!box || !view || view.hidden) return;
+  window.parent.postMessage({type:'zt-zone', coll:'nlc', title:'冊次', html:box.innerHTML,
+    page:VS.page, pages:Math.max(1, Math.ceil(VS.rows.length/VS.per))}, '*');
+}
+function ztCloseZone(){ if(ztEmbedded()) window.parent.postMessage({type:'zt-close', coll:'nlc'}, '*'); }
+window.addEventListener('message', e => {
+  const d=e.data||{};
+  if(d.type!=='zt-cmd') return;
+  if(d.cmd==='item') openCover(d.v);
+  else if(d.cmd==='page') vsPage(d.n);
+});
 function openCover(v){
   const i = ROWS.findIndex(r => r[1] === v);
   if(i < 0){ toast('找不到該冊'); return; }
   COV.idx = i;
   vsLoad(ROWS[i]);
   $('#coverView').hidden = false;
+  ztZone();
   document.body.style.overflow = 'hidden';
   showCover();
 }
@@ -515,6 +533,7 @@ function covGo(d){
   showCover();
 }
 function covClose(){
+  ztCloseZone();
   $('#coverView').hidden = true;
   document.body.style.overflow = '';
   $('#cImg').removeAttribute('src');

@@ -512,6 +512,21 @@ document.addEventListener('click', e => {
 
 /* ── 全函阅览器 ── */
 const V = { seq:0, imgs:[], idx:0 };
+/* ── 合覽版側欄分區同步 ── */
+function ztEmbedded(){ try { return document.body.classList.contains('zt-embedded'); } catch(e){ return false; } }
+function ztZone(){
+  if(!ztEmbedded()) return;
+  const box=$('#vsFuns'); const view=$('#viewer');
+  if(!box || !view || view.hidden) return;
+  window.parent.postMessage({type:'zt-zone', coll:'qd', title:'千字文函次', html:box.innerHTML,
+    page:1, pages:0, grid:true}, '*');
+}
+function ztCloseZone(){ if(ztEmbedded()) window.parent.postMessage({type:'zt-close', coll:'qd'}, '*'); }
+window.addEventListener('message', e => {
+  const d=e.data||{};
+  if(d.type!=='zt-cmd') return;
+  if(d.cmd==='item') openViewer(d.v);
+});
 function openViewer(seq, start){
   const th = THUMB[String(seq)];
   const f = FUNS.find(x => x[0] === seq);
@@ -523,6 +538,7 @@ function openViewer(seq, start){
     `<button class="vth" data-i="${i}" onclick="vGo(${i})">${String(i+1).padStart(2,'0')}</button>`).join('');
   vsMarkFun(seq);
   $('#viewer').hidden = false;
+  ztZone();
   document.body.style.overflow = 'hidden';
   vGo(V.idx);
 }
@@ -555,7 +571,7 @@ function renderVsFuns(){
     const no = String(f[0]).padStart(4,'0');
     return '<button class="vfun' + (miss ? ' off' : '') + '" type="button" data-f="' + f[0] + '"'
       + (miss ? ' disabled' : '') + ' title="第 ' + no + ' 函 · ' + (miss ? '原缺' : f[2] + ' 幅') + '"'
-      + ' onclick="openViewer(' + f[0] + ')">' + f[1] + '</button>';
+      + ' data-zt="' + f[0] + '" onclick="openViewer(' + f[0] + ')">' + f[1] + '</button>';
   }).join('');
 }
 function vsMarkFun(seq){
@@ -566,7 +582,8 @@ function vsMarkFun(seq){
   if(cur && cur.scrollIntoView) cur.scrollIntoView({block:'nearest'});
 }
 renderVsFuns();
-function vClose(){ $('#viewer').hidden = true; document.body.style.overflow = ''; $('#vimg').removeAttribute('src'); ZOOM = 1; $('#vimg').style.height = ''; $('#vimg').style.width = ''; }
+function vClose(){
+  ztCloseZone(); $('#viewer').hidden = true; document.body.style.overflow = ''; $('#vimg').removeAttribute('src'); ZOOM = 1; $('#vimg').style.height = ''; $('#vimg').style.width = ''; }
 function vMode(m){
   $('#vstage').className = 'vstage ' + m;
   ZOOM = 1;

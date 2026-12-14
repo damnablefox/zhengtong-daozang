@@ -206,6 +206,8 @@
   .vth{border:1px solid rgba(255,255,255,.18);background:transparent;color:#b8ad96;border-radius:2px;min-width:42px;padding:4px 8px;font-family:var(--f-kai);font-size:12px;cursor:pointer;font-variant-numeric:tabular-nums}
   .vth:hover{border-color:rgba(255,255,255,.45);color:#f2ead9}
   .vth.on{background:#e8e0d0;color:#161412;border-color:#e8e0d0}
+  .vload{color:#d9a441;font-size:12px;letter-spacing:.06em;animation:vPulse 1.2s ease-in-out infinite}
+  @keyframes vPulse{0%,100%{opacity:.4}50%{opacity:1}}
 </style>
 </head>
 <body>
@@ -282,6 +284,7 @@
     <span class="vt" id="vTitle">—</span>
     <span class="vc" id="vCount">—</span>
     <span class="vc" id="vZoom" title="縮放比例（相對「適合高度」100%）">100%</span>
+    <span class="vc vload" id="vLoad" hidden>載入中…</span>
     <span class="sp"></span>
     <button class="vbtn" onclick="vMode('fit-h')">適合高度</button>
     <button class="vbtn" onclick="vMode('fit-w')">適合寬度</button>
@@ -490,7 +493,9 @@ function vGo(i){
   const img = $('#vimg'), st = $('#vstage');
   ZOOM = 1;
   img.style.height = ''; img.style.width = '';
-  img.onload = () => { applyZoom(); st.scrollLeft = st.scrollWidth; st.scrollTop = 0; };
+  loadTip(true);
+  img.onload = () => { applyZoom(); st.scrollLeft = st.scrollWidth; st.scrollTop = 0; loadTip(false); };
+  img.onerror = () => { loadTip(false); toast('影像載入失敗'); };
   img.src = u;
   $('#vCount').textContent = (V.idx + 1) + ' / ' + V.imgs.length;
   $('#vdl').href = u;
@@ -512,6 +517,12 @@ function vMode(m){
 }
 /* ── 缩放（滚轮，以指针为锚点） ── */
 let ZOOM = 1;
+
+function loadTip(on){
+  const el = document.getElementById('vLoad');
+  if(el) el.hidden = !on;
+}
+
 function applyZoom(){
   const img = $('#vimg'), st = $('#vstage');
   if(!img || !st) return;

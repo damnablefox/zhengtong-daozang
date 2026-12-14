@@ -183,29 +183,37 @@
   .cstage{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;background:#0d0c0b;padding:18px}
   .cstage img{display:block;max-width:100%;max-height:100%;background:#0d0c0b;box-shadow:0 10px 44px rgba(0,0,0,.6)}
   .cmain{flex:1;min-width:0;display:flex;flex-direction:column}
-  .cside{flex:0 0 248px;width:248px;background:linear-gradient(180deg,#f8f3e8,#f2ebdc);border-right:1px solid var(--line);padding:20px 18px;overflow-y:auto;color:var(--ink-2);font-size:12.5px;line-height:1.8}
-  .cside .cs-t{font-family:var(--f-song);font-size:15.5px;line-height:1.65;letter-spacing:.09em;color:var(--ink)}
-  .cside .cs-k{color:var(--muted);font-size:10.5px;letter-spacing:.14em;margin-top:16px;margin-bottom:4px}
-  .cside .cs-v{color:var(--ink-2);font-family:var(--f-kai)}
-  .cside .cs-cur{margin-top:18px;padding:10px 12px;background:var(--accent-soft);border-left:2px solid var(--accent);border-radius:2px;color:var(--ink-2);line-height:1.85}
-  .cside .cs-cur .n{font-family:var(--f-song);font-size:14px;letter-spacing:.08em;color:var(--accent)}
-  .cside .cs-cur .s{font-size:11.5px;color:var(--muted)}
-  .cside .cs-foot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line-2);font-size:11px;color:var(--muted);line-height:1.7}
-  @media(max-width:880px){.cside{display:none}}
-  body.zt-embedded .cside{display:none}
-  .cside{flex:0 0 248px;width:248px;background:linear-gradient(180deg,#f8f3e8,#f2ebdc);border-right:1px solid var(--line);padding:22px 18px 16px;overflow-y:auto;display:flex;flex-direction:column;color:var(--ink-2);font-size:12.5px;line-height:1.8}
-  .cside .cb{padding-bottom:14px;border-bottom:1px solid var(--line-2);margin-bottom:14px}
-  .cside .cbt{font-family:var(--f-song);font-size:21px;letter-spacing:.1em;line-height:1.5;color:var(--ink);display:flex;align-items:center;gap:9px}
-  .cside .cmark{width:26px;height:26px;border:1.5px solid var(--seal);border-radius:2px;color:var(--seal);font-size:13px;display:flex;align-items:center;justify-content:center;transform:rotate(-3deg);flex:0 0 auto;font-family:var(--f-song);line-height:1}
-  .cside .cbs{margin-top:7px;font-size:11.5px;color:var(--muted);letter-spacing:.04em;line-height:1.7}
-  .cside .cnav{flex:1}
-  .cside .cs-k{color:var(--muted);font-size:10.5px;letter-spacing:.14em;margin-top:16px;margin-bottom:4px}
-  .cside .cs-v{color:var(--ink-2);font-family:var(--f-kai)}
-  .cside .csm{font-size:11px;color:var(--muted);letter-spacing:0}
-  .cside .cs-cur{margin-top:18px;padding:10px 12px;background:var(--accent-soft);border-left:2px solid var(--accent);border-radius:2px;color:var(--ink-2);line-height:1.85}
-  .cside .cs-cur .n{font-family:var(--f-song);font-size:14px;letter-spacing:.08em;color:var(--accent)}
-  .cside .cs-cur .s{font-size:11.5px;color:var(--muted)}
-  .cside .cf{margin-top:16px;padding-top:12px;border-top:1px solid var(--line-2);font-size:11px;color:var(--muted);line-height:1.7}
+  .vside{flex:0 0 248px;width:248px;background:linear-gradient(180deg,#f8f3e8,#f2ebdc);border-right:1px solid var(--line);padding:22px 18px 16px;overflow:hidden;display:flex;flex-direction:column;color:var(--ink-2);font-size:12.5px;line-height:1.8}
+  .vside .vb{padding-bottom:14px;border-bottom:1px solid var(--line-2);margin-bottom:14px}
+  .vside .vbt{font-family:var(--f-song);font-size:21px;letter-spacing:.1em;line-height:1.5;color:var(--ink);display:flex;align-items:center;gap:9px}
+  .vside .vmark{width:26px;height:26px;border:1.5px solid var(--seal);border-radius:2px;color:var(--seal);font-size:13px;display:flex;align-items:center;justify-content:center;transform:rotate(-3deg);flex:0 0 auto;font-family:var(--f-song);line-height:1}
+  .vside .vbs{margin-top:7px;font-size:11.5px;color:var(--muted);letter-spacing:.04em;line-height:1.7}
+  .vside .vnav{flex:1;min-height:0;overflow-y:auto;padding-right:4px}
+  .vside .vnav::-webkit-scrollbar{width:5px}
+  .vside .vnav::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+  .vside .vs-k{color:var(--muted);font-size:10.5px;letter-spacing:.14em;margin-top:16px;margin-bottom:4px}
+  .vside .vs-v{color:var(--ink-2);font-family:var(--f-kai)}
+  .vside .vsm{font-size:11px;color:var(--muted);letter-spacing:0}
+  .vside .vf{flex:0 0 auto;margin-top:16px;padding-top:12px;border-top:1px solid var(--line-2);font-size:11px;color:var(--muted);line-height:1.7}
+  .vside .vs-list{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+  .vside .vs-head{display:flex;align-items:center;justify-content:space-between;gap:6px;position:sticky;top:0;z-index:2;background:linear-gradient(180deg,#f7f2e6,#f4eee1);border-bottom:1px solid var(--line-2);padding:7px 0 5px;margin-top:14px;margin-bottom:6px}
+  .vside .vs-item{display:flex;flex-direction:column;gap:0;width:100%;text-align:left;border:0;background:transparent;border-radius:2px;padding:6px 8px;cursor:pointer;font-family:var(--f-kai);color:var(--ink-2);transition:.14s;line-height:1.45}
+  .vside .vs-item:hover{background:var(--accent-soft)}
+  .vside .vs-item.on{background:var(--accent)}
+  .vside .vs-item.on .l1{color:#fff}
+  .vside .vs-item.on .l2{color:rgba(255,255,255,.9)}
+  .vside .vs-item.on .l3{color:rgba(255,255,255,.72)}
+  .vside .vs-item .l1{font-family:var(--f-song);font-size:12px;letter-spacing:.05em;color:var(--ink)}
+  .vside .vs-item .l2{font-size:11px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vside .vs-item .l3{font-size:10px;color:var(--muted);letter-spacing:.02em}
+  .vside .vs-page{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);letter-spacing:0}
+  .vside .vs-pg{border:1px solid var(--line-2);background:rgba(255,255,255,.6);border-radius:2px;min-width:20px;padding:0 5px;line-height:1.5;cursor:pointer;color:var(--ink-2);font-family:var(--f-kai);font-size:11px}
+  .vside .vs-pg:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .vside .vs-pg:disabled{opacity:.35;cursor:default}
+  .vside .vs-pgi{width:34px;text-align:center;padding:0 2px;border:1px solid var(--line-2);border-radius:2px;background:rgba(255,255,255,.7);font-family:var(--f-kai);font-size:11px;color:var(--ink-2);outline:none}
+  .vside .vs-pgi:focus{border-color:var(--accent);color:var(--accent)}
+  @media(max-width:880px){.vside{display:none}}
+  body.zt-embedded .vside{display:none}
 </style>
 </head>
 <body>
@@ -255,17 +263,18 @@
 </footer>
 <div class="toast" id="toast"></div>
 <div class="cover" id="coverView" hidden>
-  <aside class="cside">
-    <div class="cb">
-      <div class="cbt"><span class="cmark">圖</span>國家圖書館</div>
-      <div class="cbs">4,752 冊 · 199,359 頁<br>道藏 ＋ 續道藏</div>
+  <aside class="vside">
+    <div class="vb">
+      <div class="vbt"><span class="vmark">圖</span>國家圖書館</div>
+      <div class="vbs">《正統道藏》·《續道藏》<br>4,752 冊 · 199,359 頁</div>
     </div>
-    <div class="cnav">
-      <div class="cs-k">來源</div>
-      <div class="cs-v">善本 02607 / 02608<br><span class="csm">read.nlc.cn</span></div>
-      <div class="cs-cur" id="csCur"><span class="s">尚未選冊</span></div>
+    <div class="vnav">
+      <div class="vs-k">來源</div>
+      <div class="vs-v">中國國家圖書館<br><span class="vsm">read.nlc.cn</span></div>
+      <div class="vs-k vs-head"><span>冊次</span><span class="vs-page" id="vsPager"></span></div>
+      <div class="vs-list" id="vsList"></div>
     </div>
-    <div class="cf">← → 換冊　PageUp / PageDown<br>Esc 關閉</div>
+    <div class="vf">← → 換冊　PageUp / PageDown<br>Esc 關閉</div>
   </aside>
   <div class="cmain">
   <div class="cbar">
@@ -439,10 +448,49 @@ renderVol();
 
 /* ── 冊名頁查看（免登錄，可連看相鄰冊） ── */
 const COV = { idx:0 };
+/* ── 側欄冊次列表 ── */
+const VS = { rows:[], page:1, per:10, cur:-1 };
+function vsLoad(r){
+  VS.rows = ROWS;
+  const i = ROWS.indexOf(r);
+  VS.cur = i;
+  VS.page = i >= 0 ? Math.floor(i / VS.per) + 1 : 1;
+  vsRender();
+}
+function vsRender(){
+  const box = $('#vsList'), pg = $('#vsPager');
+  if(!box) return;
+  const n = VS.rows.length;
+  const pages = Math.max(1, Math.ceil(n / VS.per));
+  VS.page = Math.min(Math.max(1, VS.page), pages);
+  const start = (VS.page - 1) * VS.per;
+  box.innerHTML = VS.rows.slice(start, start + VS.per).map((x, i) => {
+    const gi = start + i;
+    const units = x[4] || [];
+    const jn = units.map(u => u[1]).filter(i2 => i2 != null).map(i2 => NAMES[i2])[0] || '';
+    const vols = units.map(u => u[0]).filter(Boolean).join('、');
+    const l2 = [jn, vols].filter(Boolean).join(' ');
+    return `<button class="vs-item${gi === VS.cur ? ' on' : ''}" type="button" onclick="openCover(${x[1]})">`
+      + `<span class="l1">${esc(BOOKS[x[0]])} 第 ${p4(x[1])} 冊</span>`
+      + `<span class="l2">${esc(l2)}</span>`
+      + `<span class="l3">${esc(BOOKS[x[0]] + x[5])}</span></button>`;
+  }).join('');
+  pg.innerHTML = pages > 1
+    ? `<button class="vs-pg" type="button" onclick="vsPage(VS.page-1)"${VS.page <= 1 ? ' disabled' : ''}>‹</button>`
+      + `<input class="vs-pgi" type="text" inputmode="numeric" value="${VS.page}" onkeydown="if(event.key==='Enter'){event.preventDefault();vsPage(parseInt(this.value,10)||1)}">`
+      + `<span>/ ${pages}</span>`
+      + `<button class="vs-pg" type="button" onclick="vsPage(VS.page+1)"${VS.page >= pages ? ' disabled' : ''}>›</button>`
+    : '';
+  const on = box.querySelector('.vs-item.on');
+  if(on && on.scrollIntoView) on.scrollIntoView({ block:'nearest' });
+}
+function vsPage(n){ VS.page = n; vsRender(); }
+
 function openCover(v){
   const i = ROWS.findIndex(r => r[1] === v);
   if(i < 0){ toast('找不到該冊'); return; }
   COV.idx = i;
+  vsLoad(ROWS[i]);
   $('#coverView').hidden = false;
   document.body.style.overflow = 'hidden';
   showCover();
@@ -454,12 +502,6 @@ function showCover(){
   $('#cTitle').textContent = '第 ' + p4(v) + ' 冊 · ' + bookName(b);
   $('#cCount').textContent = (COV.idx + 1) + ' / ' + ROWS.length;
   $('#cMeta').textContent = obj + ' · ' + pg + ' 頁';
-  const cs = $('#csCur');
-  if(cs){
-    cs.innerHTML = '<div class="n">第 ' + p4(v) + ' 冊</div>' +
-      '<div class="s">' + bookName(b) + '</div>' +
-      '<div class="s">' + obj + ' · ' + pg + ' 頁</div>';
-  }
   const u = coverUrl(obj);
   $('#cImg').src = u;
   $('#cDl').href = u;

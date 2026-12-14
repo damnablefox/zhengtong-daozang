@@ -196,7 +196,9 @@
   .vbar .sp{flex:1;min-width:8px}
   .vbtn{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#e8e0d0;border-radius:2px;padding:5px 12px;font-family:var(--f-kai);font-size:12.5px;cursor:pointer;transition:.16s;text-decoration:none;display:inline-block}
   .vbtn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.45)}
-  .vstage{flex:1;overflow:auto;background:#0d0c0b;padding:0}
+  .vstage{flex:1;overflow:auto;background:#0d0c0b;padding:0;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom}
+  .vstage.dragging{cursor:grabbing}
+  .vstage.dragging img{pointer-events:none}
   .vstage img{display:block;margin:0 auto;background:#0d0c0b}
   .vstage.fit-h img{height:calc(100vh - 112px);width:auto;max-width:none}
   .vstage.fit-w img{width:100%;height:auto}
@@ -286,7 +288,7 @@
     <a class="vbtn" id="vPlatform" href="https://www.4dmodel.com/SuperTwoCustom/QingDao/#/text/24" target="_blank" rel="noopener">官方平台 ↗</a>
     <button class="vbtn" onclick="vClose()">關閉</button>
   </div>
-  <div class="vstage fit-h" id="vstage"><img id="vimg" alt=""></div>
+  <div class="vstage fit-h" id="vstage"><img id="vimg" alt="" draggable="false"></div>
   <div class="vthumbs" id="vthumbs"></div>
 </div>
 
@@ -503,6 +505,70 @@ document.addEventListener('keydown', e => {
   else if(e.key === 'ArrowLeft'){ e.preventDefault(); vGo(V.idx - 1); }
   else if(e.key === 'Escape'){ vClose(); }
 });
+
+
+/* ── 手形拖动（含惯性） ── */
+const DG = { on:false, x:0, y:0, sl:0, st:0, vx:0, vy:0, lt:0, raf:0 };
+function dgStart(e){
+  if(e.button !== undefined && e.button !== 0) return;
+  const st = document.getElementById('vstage');
+  if(!st) return;
+  DG.on = true;
+  DG.x = e.clientX; DG.y = e.clientY;
+  DG.sl = st.scrollLeft; DG.st = st.scrollTop;
+  DG.vx = 0; DG.vy = 0; DG.lt = performance.now();
+  cancelAnimationFrame(DG.raf);
+  st.classList.add('dragging');
+  if(st.setPointerCapture && e.pointerId !== undefined){
+    try { st.setPointerCapture(e.pointerId); } catch(err){}
+  }
+  e.preventDefault();
+}
+function dgMove(e){
+  if(!DG.on) return;
+  const st = document.getElementById('vstage');
+  if(!st) return;
+  const dx = e.clientX - DG.x, dy = e.clientY - DG.y;
+  st.scrollLeft = DG.sl - dx;
+  st.scrollTop = DG.st - dy;
+  const now = performance.now(), dt = now - DG.lt;
+  if(dt > 0){ DG.vx = dx / dt; DG.vy = dy / dt; DG.lt = now; }
+  e.preventDefault();
+}
+function dgEnd(e){
+  if(!DG.on) return;
+  DG.on = false;
+  const st = document.getElementById('vstage');
+  if(!st) return;
+  st.classList.remove('dragging');
+  let vx = DG.vx * 16, vy = DG.vy * 16;
+  if(Math.abs(vx) < 1.2 && Math.abs(vy) < 1.2) return;
+  const step = () => {
+    if(Math.abs(vx) < 0.35 && Math.abs(vy) < 0.35) return;
+    st.scrollLeft -= vx;
+    st.scrollTop -= vy;
+    vx *= 0.93; vy *= 0.93;
+    DG.raf = requestAnimationFrame(step);
+  };
+  DG.raf = requestAnimationFrame(step);
+}
+(function bindDrag(){
+  const st = document.getElementById('vstage');
+  if(!st) return;
+  if(window.PointerEvent){
+    st.addEventListener('pointerdown', dgStart);
+    window.addEventListener('pointermove', dgMove);
+    window.addEventListener('pointerup', dgEnd);
+    window.addEventListener('pointercancel', dgEnd);
+  } else {
+    st.addEventListener('mousedown', dgStart);
+    window.addEventListener('mousemove', dgMove);
+    window.addEventListener('mouseup', dgEnd);
+    st.addEventListener('touchstart', e => { const t = e.touches[0]; dgStart({clientX:t.clientX,clientY:t.clientY,preventDefault(){},button:0}); }, {passive:true});
+    st.addEventListener('touchmove', e => { const t = e.touches[0]; dgMove({clientX:t.clientX,clientY:t.clientY,preventDefault(){}}); }, {passive:true});
+    st.addEventListener('touchend', dgEnd);
+  }
+})();
 
 renderGrid();
 

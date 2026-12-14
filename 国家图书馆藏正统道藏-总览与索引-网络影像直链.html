@@ -285,6 +285,7 @@
     <button class="cbtn" onclick="covGo(-1)">上一冊</button>
     <button class="cbtn" onclick="covGo(1)">下一冊</button>
     <a class="cbtn" id="cDl" href="#" target="_blank" rel="noopener">書影 ↗</a>
+    <a class="cbtn" id="cOff" href="#" target="_blank" rel="noopener" title="在國圖官方閱讀器打開該冊">官方閱覽器 ↗</a>
     <button class="cbtn" onclick="covClose()">關閉</button>
   </div>
   <div class="cstage"><img id="cImg" alt=""></div>
@@ -505,6 +506,7 @@ function showCover(){
   const u = coverUrl(obj);
   $('#cImg').src = u;
   $('#cDl').href = u;
+  $('#cOff').href = bookUrl(r[6]);
   if(COV.idx > 0){ const pre = new Image(); pre.src = coverUrl(ROWS[COV.idx-1][5]); }
   if(COV.idx + 1 < ROWS.length){ const pre = new Image(); pre.src = coverUrl(ROWS[COV.idx+1][5]); }
 }

@@ -522,6 +522,7 @@ function openViewer(seq, start){
   $('#vthumbs').innerHTML = th.map((_, i) =>
     `<button class="vth" data-i="${i}" onclick="vGo(${i})">${String(i+1).padStart(2,'0')}</button>`).join('');
   vsMarkFun(seq);
+  $('#viewer').hidden = false;
   document.body.style.overflow = 'hidden';
   vGo(V.idx);
 }

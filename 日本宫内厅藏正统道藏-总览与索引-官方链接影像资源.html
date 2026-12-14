@@ -195,6 +195,20 @@
   .vside .vs-cur .s{font-size:11.5px;color:var(--muted)}
   .vside .vs-foot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line-2);font-size:11px;color:var(--muted);line-height:1.7}
   @media(max-width:880px){.vside{display:none}}
+  body.zt-embedded .vside{display:none}
+  .vside{flex:0 0 248px;width:248px;background:linear-gradient(180deg,#f8f3e8,#f2ebdc);border-right:1px solid var(--line);padding:22px 18px 16px;overflow-y:auto;display:flex;flex-direction:column;color:var(--ink-2);font-size:12.5px;line-height:1.8}
+  .vside .vb{padding-bottom:14px;border-bottom:1px solid var(--line-2);margin-bottom:14px}
+  .vside .vbt{font-family:var(--f-song);font-size:21px;letter-spacing:.1em;line-height:1.5;color:var(--ink);display:flex;align-items:center;gap:9px}
+  .vside .vmark{width:26px;height:26px;border:1.5px solid var(--accent);border-radius:2px;color:var(--accent);font-size:13px;display:flex;align-items:center;justify-content:center;transform:rotate(-3deg);flex:0 0 auto;font-family:var(--f-song);line-height:1}
+  .vside .vbs{margin-top:7px;font-size:11.5px;color:var(--muted);letter-spacing:.04em;line-height:1.7}
+  .vside .vnav{flex:1}
+  .vside .vs-k{color:var(--muted);font-size:10.5px;letter-spacing:.14em;margin-top:16px;margin-bottom:4px}
+  .vside .vs-v{color:var(--ink-2);font-family:var(--f-kai)}
+  .vside .vsm{font-size:11px;color:var(--muted);letter-spacing:0}
+  .vside .vs-cur{margin-top:18px;padding:10px 12px;background:var(--accent-soft);border-left:2px solid var(--accent);border-radius:2px;color:var(--ink-2);line-height:1.85}
+  .vside .vs-cur .n{font-family:var(--f-song);font-size:14px;letter-spacing:.08em;color:var(--accent)}
+  .vside .vs-cur .s{font-size:11.5px;color:var(--muted)}
+  .vside .vf{margin-top:16px;padding-top:12px;border-top:1px solid var(--line-2);font-size:11px;color:var(--muted);line-height:1.7}
 </style>
 </head>
 <body>
@@ -245,13 +259,16 @@
 <div class="toast" id="toast"></div>
 <div class="viewer" id="viewer" hidden>
   <aside class="vside">
-    <div class="vs-t">日本宮内廳<br>書陵部藏正統道藏</div>
-    <div class="vs-k">規模</div>
-    <div class="vs-v">4,139 帖 · 97,868 葉<br>1,279 經種</div>
-    <div class="vs-k">影像來源</div>
-    <div class="vs-v">宮内廳書陵部<br><span style="font-size:11px;color:var(--muted)">db2.sido.keio.ac.jp</span></div>
-    <div class="vs-cur" id="vsCur"><span class="s">尚未選帖</span></div>
-    <div class="vs-foot">← → 翻葉　Home / End 首末<br>滾輪縮放　拖動平移<br>Esc 關閉</div>
+    <div class="vb">
+      <div class="vbt"><span class="vmark">宮</span>日本宮内廳書陵部</div>
+      <div class="vbs">4,139 帖 · 97,868 葉<br>1,279 經種 · 唐紙特大</div>
+    </div>
+    <div class="vnav">
+      <div class="vs-k">來源</div>
+      <div class="vs-v">宮内廳書陵部<br><span class="vsm">db2.sido.keio.ac.jp</span></div>
+      <div class="vs-cur" id="vsCur"><span class="s">尚未選帖</span></div>
+    </div>
+    <div class="vf">← → 翻葉　Home / End 首末<br>滾輪縮放　拖動平移<br>Esc 關閉</div>
   </aside>
   <div class="vmain">
   <div class="vbar">
@@ -462,10 +479,6 @@ renderVol();
 /* ── 内置阅览器（单叶） ── */
 const V = { v:0, pages:0, idx:0, res:'1200' };
 let ZOOM = 1;
-
-function notifyViewer(on){
-  try { if(window.parent && window.parent !== window) window.parent.postMessage({type:'ztviewer', open:!!on}, '*'); } catch(e){}
-}
 function openViewer(v, start){
   const pages = keioPages(v);
   if(!pages){ toast('該帖無頁數記錄'); return; }
@@ -482,7 +495,6 @@ function openViewer(v, start){
   $('#vsCur').innerHTML = '<div class="n">第 ' + p4(v) + ' 帖</div><div class="s">' +
     (r ? nameOf(r[2]) : '') + '</div><div class="s">共 ' + pages + ' 葉</div>';
   $('#viewer').hidden = false;
-  notifyViewer(true);
   document.body.style.overflow = 'hidden';
   vGo(V.idx);
 }
@@ -514,7 +526,6 @@ function vGo(i){
   preloadLeaf(V.idx + 1);
 }
 function vClose(){
-  notifyViewer(false);
   $('#viewer').hidden = true;
   document.body.style.overflow = '';
   $('#vimg').removeAttribute('src');
@@ -672,6 +683,11 @@ async function dlLeaf(){
     toast('無跨域授權，已開原圖，請右鍵另存');
   }
 }
+
+
+(function detectEmbed(){
+  try { if(window.self !== window.top) document.body.classList.add('zt-embedded'); } catch(e){ document.body.classList.add('zt-embedded'); }
+})();
 
 </script>
 </body>

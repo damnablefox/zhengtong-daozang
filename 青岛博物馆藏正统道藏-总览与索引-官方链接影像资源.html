@@ -218,6 +218,20 @@
   .vside .vs-cur .s{font-size:11.5px;color:var(--muted)}
   .vside .vs-foot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line-2);font-size:11px;color:var(--muted);line-height:1.7}
   @media(max-width:880px){.vside{display:none}}
+  body.zt-embedded .vside{display:none}
+  .vside{flex:0 0 248px;width:248px;background:linear-gradient(180deg,#f8f3e8,#f2ebdc);border-right:1px solid var(--line);padding:22px 18px 16px;overflow-y:auto;display:flex;flex-direction:column;color:var(--ink-2);font-size:12.5px;line-height:1.8}
+  .vside .vb{padding-bottom:14px;border-bottom:1px solid var(--line-2);margin-bottom:14px}
+  .vside .vbt{font-family:var(--f-song);font-size:21px;letter-spacing:.1em;line-height:1.5;color:var(--ink);display:flex;align-items:center;gap:9px}
+  .vside .vmark{width:26px;height:26px;border:1.5px solid var(--accent);border-radius:2px;color:var(--accent);font-size:13px;display:flex;align-items:center;justify-content:center;transform:rotate(-3deg);flex:0 0 auto;font-family:var(--f-song);line-height:1}
+  .vside .vbs{margin-top:7px;font-size:11.5px;color:var(--muted);letter-spacing:.04em;line-height:1.7}
+  .vside .vnav{flex:1}
+  .vside .vs-k{color:var(--muted);font-size:10.5px;letter-spacing:.14em;margin-top:16px;margin-bottom:4px}
+  .vside .vs-v{color:var(--ink-2);font-family:var(--f-kai)}
+  .vside .vsm{font-size:11px;color:var(--muted);letter-spacing:0}
+  .vside .vs-cur{margin-top:18px;padding:10px 12px;background:var(--accent-soft);border-left:2px solid var(--accent);border-radius:2px;color:var(--ink-2);line-height:1.85}
+  .vside .vs-cur .n{font-family:var(--f-song);font-size:14px;letter-spacing:.08em;color:var(--accent)}
+  .vside .vs-cur .s{font-size:11.5px;color:var(--muted)}
+  .vside .vf{margin-top:16px;padding-top:12px;border-top:1px solid var(--line-2);font-size:11px;color:var(--muted);line-height:1.7}
 </style>
 </head>
 <body>
@@ -291,13 +305,16 @@
 <div class="toast" id="toast"></div>
 <div class="viewer" id="viewer" hidden>
   <aside class="vside">
-    <div class="vs-t">青島市博物館<br>藏正統道藏</div>
-    <div class="vs-k">規模</div>
-    <div class="vs-v">478 函（480 函位）<br>4,487 幅 · 整函長卷</div>
-    <div class="vs-k">舊藏</div>
-    <div class="vs-v">明萬曆二十七年<br>敕賜嶗山太清宮</div>
-    <div class="vs-cur" id="vsCur"><span class="s">尚未選函</span></div>
-    <div class="vs-foot">← → 換幅　Home / End 首末<br>滾輪縮放　拖動平移<br>Esc 關閉</div>
+    <div class="vb">
+      <div class="vbt"><span class="vmark">博</span>青島市博物館</div>
+      <div class="vbs">478 函（480 函位）· 4,487 幅<br>整函經折裝長卷</div>
+    </div>
+    <div class="vnav">
+      <div class="vs-k">來源</div>
+      <div class="vs-v">敕賜嶗山太清宮<br><span class="vsm">4dmodel.com</span></div>
+      <div class="vs-cur" id="vsCur"><span class="s">尚未選函</span></div>
+    </div>
+    <div class="vf">← → 換幅　Home / End 首末<br>滾輪縮放　拖動平移<br>Esc 關閉</div>
   </aside>
   <div class="vmain">
   <div class="vbar">
@@ -495,10 +512,6 @@ document.addEventListener('click', e => {
 
 /* ── 全函阅览器 ── */
 const V = { seq:0, imgs:[], idx:0 };
-
-function notifyViewer(on){
-  try { if(window.parent && window.parent !== window) window.parent.postMessage({type:'ztviewer', open:!!on}, '*'); } catch(e){}
-}
 function openViewer(seq, start){
   const th = THUMB[String(seq)];
   const f = FUNS.find(x => x[0] === seq);
@@ -510,7 +523,6 @@ function openViewer(seq, start){
     `<button class="vth" data-i="${i}" onclick="vGo(${i})">${String(i+1).padStart(2,'0')}</button>`).join('');
   $('#vsCur').innerHTML = '<div class="n">第 ' + String(seq).padStart(4,'0') + ' 函 · ' + (f ? f[1] : '') + '</div><div class="s">共 ' + th.length + ' 幅</div>';
   $('#viewer').hidden = false;
-  notifyViewer(true);
   document.body.style.overflow = 'hidden';
   vGo(V.idx);
 }
@@ -540,8 +552,7 @@ function vGo(i){
   preloadFig(V.idx - 1);
   preloadFig(V.idx + 1);
 }
-function vClose(){
-  notifyViewer(false); $('#viewer').hidden = true; document.body.style.overflow = ''; $('#vimg').removeAttribute('src'); ZOOM = 1; $('#vimg').style.height = ''; $('#vimg').style.width = ''; }
+function vClose(){ $('#viewer').hidden = true; document.body.style.overflow = ''; $('#vimg').removeAttribute('src'); ZOOM = 1; $('#vimg').style.height = ''; $('#vimg').style.width = ''; }
 function vMode(m){
   $('#vstage').className = 'vstage ' + m;
   ZOOM = 1;
@@ -695,6 +706,11 @@ function preloadFig(k){
   }
 }
 function clearCache(){ PCACHE.clear(); }
+
+
+(function detectEmbed(){
+  try { if(window.self !== window.top) document.body.classList.add('zt-embedded'); } catch(e){ document.body.classList.add('zt-embedded'); }
+})();
 
 </script>
 </body>

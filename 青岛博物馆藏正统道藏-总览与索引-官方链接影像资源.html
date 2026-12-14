@@ -281,6 +281,7 @@
   <div class="vbar">
     <span class="vt" id="vTitle">—</span>
     <span class="vc" id="vCount">—</span>
+    <span class="vc" id="vZoom" title="縮放比例（相對「適合高度」100%）">100%</span>
     <span class="sp"></span>
     <button class="vbtn" onclick="vMode('fit-h')">適合高度</button>
     <button class="vbtn" onclick="vMode('fit-w')">適合寬度</button>
@@ -523,6 +524,8 @@ function applyZoom(){
     img.style.width = (ZOOM * 100) + '%';
     img.style.height = 'auto';
   }
+  const zv = document.getElementById('vZoom');
+  if(zv) zv.textContent = Math.round(ZOOM * 100) + '%';
 }
 (function bindWheel(){
   const st = document.getElementById('vstage');

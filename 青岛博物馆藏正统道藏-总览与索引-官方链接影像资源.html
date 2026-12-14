@@ -417,7 +417,7 @@ function renderFlat(){
   const pages = Math.max(1, Math.ceil(list.length/PER));
   if(state.flatPage > pages) state.flatPage = pages;
   const slice = list.slice((state.flatPage-1)*PER, state.flatPage*PER);
-  $('#hint').innerHTML = `共 <b>${list.length.toLocaleString()}</b> 幅${q?`（「${esc(q)}」）`:''}　·　第 ${state.flatPage} / ${pages} 頁　·　點「閱讀」即開原卷`;
+  $('#hint').innerHTML = `共 <b>${list.length.toLocaleString()}</b> 幅${q?`（「${esc(q)}」）`:''}　·　第 ${state.flatPage} / ${pages} 頁　·　點「閱覽」用內置閱覽器，「下載」存原圖`;
   $('#flatbody').innerHTML = slice.map(r => {
     const u = BASE + r[3];
     return `<tr${r[2] === 1 ? ` id="ffun-${r[0]}"` : ''}>
@@ -425,8 +425,8 @@ function renderFlat(){
       <td class="z"><span class="zi">${esc(r[1])}</span></td>
       <td>第 ${r[2]} 幅<span class="sub">${esc(r[3])}</span></td>
       <td>${r[2]}</td>
-      <td><a class="btn" href="${u}" target="_blank" rel="noopener">閱讀</a>
-        <button class="btn" onclick="copyUrl('${r[3]}')">複製</button></td>
+      <td><button class="btn" onclick="openViewer(${r[0]}, ${r[2] - 1})">閱覽</button>
+        <button class="btn" onclick="dlFig(${r[0]}, ${r[2] - 1})">下載</button></td>
     </tr>`;
   }).join('') || '<tr><td colspan="5" style="padding:30px;color:#8a7d68">沒有符合條件的幅</td></tr>';
   $('#flatPager').innerHTML = pagerHTML(state.flatPage, pages, 'goFlat');
@@ -470,17 +470,17 @@ document.addEventListener('click', e => {
 
 /* ── 全函阅览器 ── */
 const V = { seq:0, imgs:[], idx:0 };
-function openViewer(seq){
+function openViewer(seq, start){
   const th = THUMB[String(seq)];
   const f = FUNS.find(x => x[0] === seq);
   if(!th || !th.length){ toast('該函無影像'); return; }
-  V.seq = seq; V.imgs = th; V.idx = 0;
+  V.seq = seq; V.imgs = th; V.idx = (start && start > 0 && start < th.length) ? start : 0;
   $('#vTitle').textContent = '第 ' + String(seq).padStart(4,'0') + ' 函 · ' + (f ? f[1] : '');
   $('#vthumbs').innerHTML = th.map((_, i) =>
     `<button class="vth" data-i="${i}" onclick="vGo(${i})">${String(i+1).padStart(2,'0')}</button>`).join('');
   $('#viewer').hidden = false;
   document.body.style.overflow = 'hidden';
-  vGo(0);
+  vGo(V.idx);
 }
 function vGo(i){
   if(!V.imgs.length) return;
@@ -553,6 +553,31 @@ function dgEnd(e){
     st.addEventListener('touchend', dgEnd);
   }
 })();
+
+
+/* ── 单幅下载（CORS 允许，取 blob 触发保存） ── */
+async function dlFig(seq, idx){
+  const th = THUMB[String(seq)];
+  if(!th || !th[idx]){ toast('無此幅'); return; }
+  const url = BASE + th[idx];
+  const nm = (FUNS.find(x => x[0] === seq) || [0,''])[1];
+  const fn = String(seq).padStart(4,'0') + (nm ? '_' + nm : '') + '_' + String(idx + 1).padStart(2,'0') + '.jpg';
+  toast('開始下載第 ' + String(seq).padStart(4,'0') + ' 函 第 ' + (idx + 1) + ' 幅…');
+  try {
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fn;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+    toast('已下載 ' + fn);
+  } catch(err){
+    toast('直接下載失敗，改開原圖');
+    window.open(url, '_blank', 'noopener');
+  }
+}
 
 renderGrid();
 

@@ -183,7 +183,7 @@
   .cstage{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;background:#0d0c0b;padding:18px}
   .cstage img{display:block;max-width:100%;max-height:100%;background:#0d0c0b;box-shadow:0 10px 44px rgba(0,0,0,.6)}
   .cmain{flex:1;min-width:0;display:flex;flex-direction:column}
-  .cside{flex:0 0 248px;width:248px;background:linear-gradient(180deg,var(--paper-3),var(--paper-2));border-right:1px solid var(--line);padding:20px 18px;overflow-y:auto;color:var(--ink-2);font-size:12.5px;line-height:1.8}
+  .cside{flex:0 0 248px;width:248px;background:linear-gradient(180deg,#f8f3e8,#f2ebdc);border-right:1px solid var(--line);padding:20px 18px;overflow-y:auto;color:var(--ink-2);font-size:12.5px;line-height:1.8}
   .cside .cs-t{font-family:var(--f-song);font-size:15.5px;line-height:1.65;letter-spacing:.09em;color:var(--ink)}
   .cside .cs-k{color:var(--muted);font-size:10.5px;letter-spacing:.14em;margin-top:16px;margin-bottom:4px}
   .cside .cs-v{color:var(--ink-2);font-family:var(--f-kai)}
@@ -422,11 +422,16 @@ renderVol();
 
 /* ── 冊名頁查看（免登錄，可連看相鄰冊） ── */
 const COV = { idx:0 };
+
+function notifyViewer(on){
+  try { if(window.parent && window.parent !== window) window.parent.postMessage({type:'ztviewer', open:!!on}, '*'); } catch(e){}
+}
 function openCover(v){
   const i = ROWS.findIndex(r => r[1] === v);
   if(i < 0){ toast('找不到該冊'); return; }
   COV.idx = i;
   $('#coverView').hidden = false;
+  notifyViewer(true);
   document.body.style.overflow = 'hidden';
   showCover();
 }
@@ -454,6 +459,7 @@ function covGo(d){
   showCover();
 }
 function covClose(){
+  notifyViewer(false);
   $('#coverView').hidden = true;
   document.body.style.overflow = '';
   $('#cImg').removeAttribute('src');

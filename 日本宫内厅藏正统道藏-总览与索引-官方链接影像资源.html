@@ -185,7 +185,7 @@
   .vload{color:#d9a441;font-size:12px;letter-spacing:.06em;animation:vPulse 1.2s ease-in-out infinite}
   @keyframes vPulse{0%,100%{opacity:.4}50%{opacity:1}}
   .vmain{flex:1;min-width:0;display:flex;flex-direction:column}
-  .vside{flex:0 0 248px;width:248px;background:linear-gradient(180deg,var(--paper-3),var(--paper-2));border-right:1px solid var(--line);padding:20px 18px;overflow-y:auto;color:var(--ink-2);font-size:12.5px;line-height:1.8}
+  .vside{flex:0 0 248px;width:248px;background:linear-gradient(180deg,#f8f3e8,#f2ebdc);border-right:1px solid var(--line);padding:20px 18px;overflow-y:auto;color:var(--ink-2);font-size:12.5px;line-height:1.8}
   .vside .vs-t{font-family:var(--f-song);font-size:15.5px;line-height:1.65;letter-spacing:.09em;color:var(--ink)}
   .vside .vs-k{color:var(--muted);font-size:10.5px;letter-spacing:.14em;margin-top:16px;margin-bottom:4px}
   .vside .vs-v{color:var(--ink-2);font-family:var(--f-kai)}
@@ -462,6 +462,10 @@ renderVol();
 /* ── 内置阅览器（单叶） ── */
 const V = { v:0, pages:0, idx:0, res:'1200' };
 let ZOOM = 1;
+
+function notifyViewer(on){
+  try { if(window.parent && window.parent !== window) window.parent.postMessage({type:'ztviewer', open:!!on}, '*'); } catch(e){}
+}
 function openViewer(v, start){
   const pages = keioPages(v);
   if(!pages){ toast('該帖無頁數記錄'); return; }
@@ -478,6 +482,7 @@ function openViewer(v, start){
   $('#vsCur').innerHTML = '<div class="n">第 ' + p4(v) + ' 帖</div><div class="s">' +
     (r ? nameOf(r[2]) : '') + '</div><div class="s">共 ' + pages + ' 葉</div>';
   $('#viewer').hidden = false;
+  notifyViewer(true);
   document.body.style.overflow = 'hidden';
   vGo(V.idx);
 }
@@ -509,6 +514,7 @@ function vGo(i){
   preloadLeaf(V.idx + 1);
 }
 function vClose(){
+  notifyViewer(false);
   $('#viewer').hidden = true;
   document.body.style.overflow = '';
   $('#vimg').removeAttribute('src');

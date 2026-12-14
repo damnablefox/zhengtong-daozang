@@ -209,7 +209,7 @@
   .vload{color:#d9a441;font-size:12px;letter-spacing:.06em;animation:vPulse 1.2s ease-in-out infinite}
   @keyframes vPulse{0%,100%{opacity:.4}50%{opacity:1}}
   .vmain{flex:1;min-width:0;display:flex;flex-direction:column}
-  .vside{flex:0 0 248px;width:248px;background:linear-gradient(180deg,var(--paper-3),var(--paper-2));border-right:1px solid var(--line);padding:20px 18px;overflow-y:auto;color:var(--ink-2);font-size:12.5px;line-height:1.8}
+  .vside{flex:0 0 248px;width:248px;background:linear-gradient(180deg,#f8f3e8,#f2ebdc);border-right:1px solid var(--line);padding:20px 18px;overflow-y:auto;color:var(--ink-2);font-size:12.5px;line-height:1.8}
   .vside .vs-t{font-family:var(--f-song);font-size:15.5px;line-height:1.65;letter-spacing:.09em;color:var(--ink)}
   .vside .vs-k{color:var(--muted);font-size:10.5px;letter-spacing:.14em;margin-top:16px;margin-bottom:4px}
   .vside .vs-v{color:var(--ink-2);font-family:var(--f-kai)}
@@ -495,6 +495,10 @@ document.addEventListener('click', e => {
 
 /* ── 全函阅览器 ── */
 const V = { seq:0, imgs:[], idx:0 };
+
+function notifyViewer(on){
+  try { if(window.parent && window.parent !== window) window.parent.postMessage({type:'ztviewer', open:!!on}, '*'); } catch(e){}
+}
 function openViewer(seq, start){
   const th = THUMB[String(seq)];
   const f = FUNS.find(x => x[0] === seq);
@@ -506,6 +510,7 @@ function openViewer(seq, start){
     `<button class="vth" data-i="${i}" onclick="vGo(${i})">${String(i+1).padStart(2,'0')}</button>`).join('');
   $('#vsCur').innerHTML = '<div class="n">第 ' + String(seq).padStart(4,'0') + ' 函 · ' + (f ? f[1] : '') + '</div><div class="s">共 ' + th.length + ' 幅</div>';
   $('#viewer').hidden = false;
+  notifyViewer(true);
   document.body.style.overflow = 'hidden';
   vGo(V.idx);
 }
@@ -535,7 +540,8 @@ function vGo(i){
   preloadFig(V.idx - 1);
   preloadFig(V.idx + 1);
 }
-function vClose(){ $('#viewer').hidden = true; document.body.style.overflow = ''; $('#vimg').removeAttribute('src'); ZOOM = 1; $('#vimg').style.height = ''; $('#vimg').style.width = ''; }
+function vClose(){
+  notifyViewer(false); $('#viewer').hidden = true; document.body.style.overflow = ''; $('#vimg').removeAttribute('src'); ZOOM = 1; $('#vimg').style.height = ''; $('#vimg').style.width = ''; }
 function vMode(m){
   $('#vstage').className = 'vstage ' + m;
   ZOOM = 1;

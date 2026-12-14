@@ -288,7 +288,7 @@
     <span class="sp"></span>
     <button class="vbtn" onclick="vMode('fit-h')">適合高度</button>
     <button class="vbtn" onclick="vMode('fit-w')">適合寬度</button>
-    <a class="vbtn" id="vdl" href="#" target="_blank" rel="noopener">原圖 ↗</a>
+    <button class="vbtn" onclick="dlFig(V.seq, V.idx)">下載本幅</button>
     <a class="vbtn" id="vPlatform" href="https://www.4dmodel.com/SuperTwoCustom/QingDao/#/text/24" target="_blank" rel="noopener">官方平台 ↗</a>
     <button class="vbtn" onclick="vClose()">關閉</button>
   </div>
@@ -499,7 +499,6 @@ function vGo(i){
   img.onerror = () => { loadTip(false); toast('影像載入失敗'); };
   img.src = u;
   $('#vCount').textContent = (V.idx + 1) + ' / ' + V.imgs.length;
-  $('#vdl').href = u;
   document.querySelectorAll('.vth').forEach(b => b.classList.toggle('on', +b.dataset.i === V.idx));
   const act = document.querySelector('.vth.on');
   if(act) act.scrollIntoView({block:'nearest', inline:'center'});

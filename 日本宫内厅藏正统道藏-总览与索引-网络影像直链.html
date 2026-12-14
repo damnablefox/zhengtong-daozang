@@ -185,30 +185,43 @@
   .vload{color:#d9a441;font-size:12px;letter-spacing:.06em;animation:vPulse 1.2s ease-in-out infinite}
   @keyframes vPulse{0%,100%{opacity:.4}50%{opacity:1}}
   .vmain{flex:1;min-width:0;display:flex;flex-direction:column}
-  .vside{flex:0 0 248px;width:248px;background:linear-gradient(180deg,#f8f3e8,#f2ebdc);border-right:1px solid var(--line);padding:20px 18px;overflow-y:auto;color:var(--ink-2);font-size:12.5px;line-height:1.8}
+  .vside{flex:0 0 248px;width:248px;background:linear-gradient(180deg,#f8f3e8,#f2ebdc);border-right:1px solid var(--line);padding:20px 18px;overflow:hidden;color:var(--ink-2);font-size:12.5px;line-height:1.8}
   .vside .vs-t{font-family:var(--f-song);font-size:15.5px;line-height:1.65;letter-spacing:.09em;color:var(--ink)}
   .vside .vs-k{color:var(--muted);font-size:10.5px;letter-spacing:.14em;margin-top:16px;margin-bottom:4px}
   .vside .vs-v{color:var(--ink-2);font-family:var(--f-kai)}
   .vside .vs-v b{color:var(--ink);font-weight:400;font-family:var(--f-song);letter-spacing:.06em}
-  .vside .vs-cur{margin-top:18px;padding:10px 12px;background:var(--accent-soft);border-left:2px solid var(--accent);border-radius:2px;color:var(--ink-2);line-height:1.85}
-  .vside .vs-cur .n{font-family:var(--f-song);font-size:14px;letter-spacing:.08em;color:var(--accent)}
-  .vside .vs-cur .s{font-size:11.5px;color:var(--muted)}
   .vside .vs-foot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line-2);font-size:11px;color:var(--muted);line-height:1.7}
   @media(max-width:880px){.vside{display:none}}
   body.zt-embedded .vside{display:none}
-  .vside{flex:0 0 248px;width:248px;background:linear-gradient(180deg,#f8f3e8,#f2ebdc);border-right:1px solid var(--line);padding:22px 18px 16px;overflow-y:auto;display:flex;flex-direction:column;color:var(--ink-2);font-size:12.5px;line-height:1.8}
+  .vside{flex:0 0 248px;width:248px;background:linear-gradient(180deg,#f8f3e8,#f2ebdc);border-right:1px solid var(--line);padding:22px 18px 16px;overflow:hidden;display:flex;flex-direction:column;color:var(--ink-2);font-size:12.5px;line-height:1.8}
   .vside .vb{padding-bottom:14px;border-bottom:1px solid var(--line-2);margin-bottom:14px}
   .vside .vbt{font-family:var(--f-song);font-size:21px;letter-spacing:.1em;line-height:1.5;color:var(--ink);display:flex;align-items:center;gap:9px}
-  .vside .vmark{width:26px;height:26px;border:1.5px solid var(--accent);border-radius:2px;color:var(--accent);font-size:13px;display:flex;align-items:center;justify-content:center;transform:rotate(-3deg);flex:0 0 auto;font-family:var(--f-song);line-height:1}
+  .vside .vmark{width:26px;height:26px;border:1.5px solid var(--seal);border-radius:2px;color:var(--seal);font-size:13px;display:flex;align-items:center;justify-content:center;transform:rotate(-3deg);flex:0 0 auto;font-family:var(--f-song);line-height:1}
   .vside .vbs{margin-top:7px;font-size:11.5px;color:var(--muted);letter-spacing:.04em;line-height:1.7}
-  .vside .vnav{flex:1}
+  .vside .vnav{flex:1;min-height:0;overflow-y:auto;padding-right:4px}
+  .vside .vnav::-webkit-scrollbar{width:5px}
+  .vside .vnav::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
   .vside .vs-k{color:var(--muted);font-size:10.5px;letter-spacing:.14em;margin-top:16px;margin-bottom:4px}
   .vside .vs-v{color:var(--ink-2);font-family:var(--f-kai)}
   .vside .vsm{font-size:11px;color:var(--muted);letter-spacing:0}
-  .vside .vs-cur{margin-top:18px;padding:10px 12px;background:var(--accent-soft);border-left:2px solid var(--accent);border-radius:2px;color:var(--ink-2);line-height:1.85}
-  .vside .vs-cur .n{font-family:var(--f-song);font-size:14px;letter-spacing:.08em;color:var(--accent)}
-  .vside .vs-cur .s{font-size:11.5px;color:var(--muted)}
-  .vside .vf{margin-top:16px;padding-top:12px;border-top:1px solid var(--line-2);font-size:11px;color:var(--muted);line-height:1.7}
+  .vside .vf{flex:0 0 auto;margin-top:16px;padding-top:12px;border-top:1px solid var(--line-2);font-size:11px;color:var(--muted);line-height:1.7}
+  .vside .vs-list{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+  .vside .vs-head{display:flex;align-items:center;justify-content:space-between;gap:6px;position:sticky;top:0;z-index:2;background:linear-gradient(180deg,#f7f2e6,#f4eee1);border-bottom:1px solid var(--line-2);padding:7px 0 5px;margin-top:14px;margin-bottom:6px}
+  .vside .vs-item{display:flex;flex-direction:column;gap:0;width:100%;text-align:left;border:0;background:transparent;border-radius:2px;padding:6px 8px;cursor:pointer;font-family:var(--f-kai);color:var(--ink-2);transition:.14s;line-height:1.45}
+  .vside .vs-item:hover{background:var(--accent-soft)}
+  .vside .vs-item.on{background:var(--accent)}
+  .vside .vs-item.on .l1{color:#fff}
+  .vside .vs-item.on .l2{color:rgba(255,255,255,.9)}
+  .vside .vs-item.on .l3{color:rgba(255,255,255,.72)}
+  .vside .vs-item .l1{font-family:var(--f-song);font-size:12px;letter-spacing:.05em;color:var(--ink)}
+  .vside .vs-item .l2{font-size:11px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vside .vs-item .l3{font-size:10px;color:var(--muted);letter-spacing:.02em}
+  .vside .vs-page{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);letter-spacing:0}
+  .vside .vs-pg{border:1px solid var(--line-2);background:rgba(255,255,255,.6);border-radius:2px;min-width:20px;padding:0 5px;line-height:1.5;cursor:pointer;color:var(--ink-2);font-family:var(--f-kai);font-size:11px}
+  .vside .vs-pg:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .vside .vs-pg:disabled{opacity:.35;cursor:default}
+  .vside .vs-pgi{width:34px;text-align:center;padding:0 2px;border:1px solid var(--line-2);border-radius:2px;background:rgba(255,255,255,.7);font-family:var(--f-kai);font-size:11px;color:var(--ink-2);outline:none}
+  .vside .vs-pgi:focus{border-color:var(--accent);color:var(--accent)}
 </style>
 </head>
 <body>
@@ -229,7 +242,7 @@
         </div>
         <p class="intro">此本為明英宗正統十年（1445）內府刊《道藏》之全帙，用<b>唐紙</b>印造，開本特大，舊藏紅葉山文庫。書陵部又於昭和二十九年購入護持會本，凡後收者皆註「当部配本」。全書存 <b>1,278 種</b>（含《續道藏》二種），分裝 <b>4,139 帖</b>、<b>97,868 頁</b>，逐帖提供 IIIF 影像；本頁即其目錄索引與下載導航，可自定影像解析度。</p>
       </div>
-      <div class="seal">宮内<br>廳本</div>
+      <div class="seal">日本<br>藏本</div>
     </div>
   </div>
 </header>
@@ -260,13 +273,14 @@
 <div class="viewer" id="viewer" hidden>
   <aside class="vside">
     <div class="vb">
-      <div class="vbt"><span class="vmark">宮</span>日本宮内廳書陵部</div>
+      <div class="vbt"><span class="vmark">日</span>宮内廳書陵部</div>
       <div class="vbs">4,139 帖 · 97,868 葉<br>1,279 經種 · 唐紙特大</div>
     </div>
     <div class="vnav">
       <div class="vs-k">來源</div>
-      <div class="vs-v">宮内廳書陵部<br><span class="vsm">db2.sido.keio.ac.jp</span></div>
-      <div class="vs-cur" id="vsCur"><span class="s">尚未選帖</span></div>
+      <div class="vs-v">日本宮内廳書陵部<br><span class="vsm">db2.sido.keio.ac.jp</span></div>
+      <div class="vs-k vs-head"><span>帖次</span><span class="vs-page" id="vsPager"></span></div>
+      <div class="vs-list" id="vsList"></div>
     </div>
     <div class="vf">← → 翻葉　Home / End 首末<br>滾輪縮放　拖動平移<br>Esc 關閉</div>
   </aside>
@@ -479,6 +493,41 @@ renderVol();
 /* ── 内置阅览器（单叶） ── */
 const V = { v:0, pages:0, idx:0, res:'1200' };
 let ZOOM = 1;
+/* 側欄帖次區：列出全部帖次，每頁 10 帖 */
+const VS = { rows:[], page:1, per:10, cur:-1 };
+function vsLoad(v){
+  VS.rows = ROWS;
+  const i = ROWS.findIndex(x => x[0] === v);
+  VS.cur = i;
+  VS.page = i >= 0 ? Math.floor(i / VS.per) + 1 : 1;
+  vsRender();
+}
+function vsRender(){
+  const box = $('#vsList'), pg = $('#vsPager');
+  if(!box) return;
+  const n = VS.rows.length;
+  const pages = Math.max(1, Math.ceil(n / VS.per));
+  VS.page = Math.min(Math.max(1, VS.page), pages);
+  const start = (VS.page - 1) * VS.per;
+  box.innerHTML = VS.rows.slice(start, start + VS.per).map((x, i) => {
+    const gi = start + i;
+    const nm = NAMES[x[2]] || [];
+    const l2 = [nm[0] || "（未繫經名）"].concat([nm[1], nm[2]].filter(Boolean)).join(" ");
+    return `<button class="vs-item${gi === VS.cur ? " on" : ""}" type="button" onclick="openViewer(${x[0]})">`
+      + `<span class="l1">第 ${p4(x[0])} 帖</span>`
+      + `<span class="l2">${esc(l2)}</span>`
+      + `<span class="l3">007074-${p4(x[0])} · ${x[1]} 葉</span></button>`;
+  }).join("");
+  pg.innerHTML = pages > 1
+    ? `<button class="vs-pg" type="button" onclick="vsPage(VS.page-1)"${VS.page <= 1 ? " disabled" : ""}>‹</button>`
+      + `<input class="vs-pgi" type="text" inputmode="numeric" value="${VS.page}" onkeydown="if(event.key==='Enter'){event.preventDefault();vsPage(parseInt(this.value,10)||1)}">`
+      + `<span>/ ${pages}</span>`
+      + `<button class="vs-pg" type="button" onclick="vsPage(VS.page+1)"${VS.page >= pages ? " disabled" : ""}>›</button>`
+    : "";
+  const on = box.querySelector('.vs-item.on');
+  if(on && on.scrollIntoView) on.scrollIntoView({ block:'nearest' });
+}
+function vsPage(n){ VS.page = n; vsRender(); }
 function openViewer(v, start){
   const pages = keioPages(v);
   if(!pages){ toast('該帖無頁數記錄'); return; }
@@ -486,14 +535,13 @@ function openViewer(v, start){
   V.idx = (start > 0 && start < pages) ? start : 0;
   V.res = state.res;
   const r = ROWS.find(x => x[0] === v);
-  $('#vTitle').textContent = '第 ' + p4(v) + ' 帖' + (r ? ' · ' + nameOf(r[2]) : '');
+  $('#vTitle').textContent = '第 ' + p4(v) + ' 帖' + (r && NAMES[r[2]] ? ' · ' + NAMES[r[2]][0] : '');
   $('#vres').value = V.res;
   clearCache();
   $('#vOff').href = viewerUrl(v);
   $('#vthumbs').innerHTML = Array.from({length: pages}, (_, i) =>
     `<button class="vth" data-i="${i}" onclick="vGo(${i})">${String(i+1).padStart(2,'0')}</button>`).join('');
-  $('#vsCur').innerHTML = '<div class="n">第 ' + p4(v) + ' 帖</div><div class="s">' +
-    (r ? nameOf(r[2]) : '') + '</div><div class="s">共 ' + pages + ' 葉</div>';
+  vsLoad(v);
   $('#viewer').hidden = false;
   document.body.style.overflow = 'hidden';
   vGo(V.idx);
@@ -510,13 +558,6 @@ function vGo(i){
   const u = imgUrl(V.v, V.idx + 1, V.res);
   img.src = u;
   $('#vCount').textContent = (V.idx + 1) + ' / ' + V.pages;
-  const vs = $('#vsCur');
-  if(vs){
-    const r2 = ROWS.find(x => x[0] === V.v);
-    vs.innerHTML = '<div class="n">第 ' + p4(V.v) + ' 帖</div>' +
-      '<div class="s">' + (r2 ? nameOf(r2[2]) : '') + '</div>' +
-      '<div class="s">第 ' + (V.idx + 1) + ' / ' + V.pages + ' 葉</div>';
-  }
   document.querySelectorAll('.vth').forEach(b => b.classList.toggle('on', +b.dataset.i === V.idx));
   const act = document.querySelector('.vth.on');
   if(act) act.scrollIntoView({block:'nearest', inline:'center'});

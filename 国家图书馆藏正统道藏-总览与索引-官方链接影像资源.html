@@ -168,6 +168,8 @@
   .tagline{display:inline-block;border:1px solid var(--line);border-radius:2px;padding:0 6px;margin-left:6px;font-size:11px;color:var(--muted);letter-spacing:.06em;vertical-align:1px}
   /* 恢复国图原版朱红主色 */
   :root{--accent:#9c2b23;--accent-soft:rgba(156,43,35,.10);--seal:#9c2b23}
+  .chip .cv{font-size:11px;color:var(--muted);margin-left:5px;letter-spacing:0}
+  .chip:hover .cv{color:rgba(255,255,255,.88)}
 </style>
 </head>
 <body>
@@ -312,7 +314,7 @@ function renderNames(){
     const volText = g.vols.length > 3 ? `${g.vols[0]} 等 ${g.vols.length} 卷` : g.vols.join('、');
     if(!open) return `<div class="name-card" onclick="openName('${g.key}', event)"><h3>${hl(g.name,q)}</h3>
       <div class="meta">${span} · ${g.pages} 頁 · ${volText}</div></div>`;
-    const chips = g.units.slice(0,80).map(r => `<a class="chip" href="${bookUrl(r.bid)}" target="_blank" rel="noopener" title="${r.vols.join('、')}　${r.obj}">第${r.v}冊</a>`).join('');
+    const chips = g.units.slice(0,80).map(r => `<a class="chip" href="${bookUrl(r.bid)}" target="_blank" rel="noopener" title="${r.vols.join('、')}　${r.obj}">第${r.v}冊<span class="cv">${esc(r.vols.join('、'))}</span></a>`).join('');
     return `<div class="detail" onclick="event.stopPropagation()"><h4 style="cursor:pointer" title="點擊收起" onclick="openName('${g.key}', event)">${esc(g.name)}　<span style="color:#8a7d68;font-family:inherit">${span} · ${g.pages} 頁</span></h4>
       <div class="chips">${chips}${g.units.length>80?'<span class="chip" style="cursor:default">…</span>':''}</div></div>`;
   }).join('') || '<div style="padding:32px;color:#8a7d68">沒有符合條件的經名</div>';

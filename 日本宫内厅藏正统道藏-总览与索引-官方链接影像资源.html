@@ -216,16 +216,6 @@
       <button data-view="name">經目索引</button>
     </div>
     <div class="search"><input id="q" type="search" placeholder="搜經名、卷次或帖號，如「度人」「61卷」「1200」" autocomplete="off"></div>
-    <div class="res">解析度
-      <select id="res">
-        <option value="600">600 px　速覽</option>
-        <option value="900">900 px</option>
-        <option value="1200" selected>1200 px　推薦</option>
-        <option value="1646">1646 px</option>
-        <option value="2048">2048 px　高清</option>
-        <option value="full">full　原圖（約 6584 px）</option>
-      </select>
-    </div>
   </div>
 </div>
 
@@ -260,7 +250,7 @@
     </select>
     <button class="vbtn" onclick="vMode('fit-h')">適合高度</button>
     <button class="vbtn" onclick="vMode('fit-w')">適合寬度</button>
-    <a class="vbtn" id="vdl" href="#" target="_blank" rel="noopener">原圖 ↗</a>
+    <button class="vbtn" onclick="dlLeaf()">下載本葉</button>
     <a class="vbtn" id="vOff" href="#" target="_blank" rel="noopener">官方閱覽 ↗</a>
     <button class="vbtn" onclick="vClose()">關閉</button>
   </div>
@@ -408,11 +398,6 @@ document.querySelectorAll('#tabs button').forEach(btn => {
     state.view === 'vol' ? renderVol() : renderNames();
   };
 });
-$('#res').addEventListener('change', e => {
-  state.res = e.target.value; state.openName = null;
-  state.view === 'vol' ? renderVol() : renderNames();
-  toast('解析度已切換為 ' + (state.res === 'full' ? '原圖' : state.res + ' px'));
-});
 
 function keioPages(v){ const r = ROWS.find(x => x[0] === v); return r ? r[1] : 0; }
 function keioJump(v, ev){
@@ -448,6 +433,7 @@ function openViewer(v, start){
   const r = ROWS.find(x => x[0] === v);
   $('#vTitle').textContent = '第 ' + p4(v) + ' 帖' + (r ? ' · ' + nameOf(r[2]) : '');
   $('#vres').value = V.res;
+  clearCache();
   $('#vOff').href = viewerUrl(v);
   $('#vthumbs').innerHTML = Array.from({length: pages}, (_, i) =>
     `<button class="vth" data-i="${i}" onclick="vGo(${i})">${String(i+1).padStart(2,'0')}</button>`).join('');
@@ -467,13 +453,13 @@ function vGo(i){
   const u = imgUrl(V.v, V.idx + 1, V.res);
   img.src = u;
   $('#vCount').textContent = (V.idx + 1) + ' / ' + V.pages;
-  $('#vdl').href = imgUrl(V.v, V.idx + 1, 'full');
   document.querySelectorAll('.vth').forEach(b => b.classList.toggle('on', +b.dataset.i === V.idx));
   const act = document.querySelector('.vth.on');
   if(act) act.scrollIntoView({block:'nearest', inline:'center'});
   applyZoom();
   st.scrollTop = 0; st.scrollLeft = 0;
-  if(V.idx + 1 < V.pages){ const pre = new Image(); pre.src = imgUrl(V.v, V.idx + 2, V.res); }
+  preloadLeaf(V.idx - 1);
+  preloadLeaf(V.idx + 1);
 }
 function vClose(){
   $('#viewer').hidden = true;
@@ -513,6 +499,7 @@ function applyZoom(){
 if($('#vres')){
   $('#vres').addEventListener('change', e => {
     V.res = e.target.value;
+    clearCache();
     vGo(V.idx);
     toast('解析度已切換為 ' + (V.res === 'full' ? '原圖' : V.res + ' px'));
   });
@@ -592,6 +579,46 @@ document.addEventListener('keydown', e => {
   else if(e.key === 'End'){ e.preventDefault(); vGo(V.pages - 1); }
   else if(e.key === 'Escape'){ vClose(); }
 });
+
+
+/* ── 前后页缓存（最多保留 6 张，供来回翻页免等待） ── */
+const PCACHE = new Map();
+function cacheKey(k, res){ return V.v + ':' + (k + 1) + ':' + res; }
+function preloadLeaf(k){
+  if(k < 0 || k >= V.pages) return;
+  const key = cacheKey(k, V.res);
+  if(PCACHE.has(key)) return;
+  const im = new Image();
+  im.src = imgUrl(V.v, k + 1, V.res);
+  PCACHE.set(key, im);
+  if(PCACHE.size > 6){
+    const oldest = PCACHE.keys().next().value;
+    PCACHE.delete(oldest);
+  }
+}
+function clearCache(){ PCACHE.clear(); }
+
+/* ── 下载本叶（无 CORS，fetch 失败则开原图） ── */
+async function dlLeaf(){
+  if(!V.pages) return;
+  const u = imgUrl(V.v, V.idx + 1, 'full');
+  const fn = '007074-' + p4(V.v) + '-' + p4(V.idx + 1) + '.jpg';
+  toast('正在取原圖…（約 10 MB）');
+  try {
+    const r = await fetch(u);
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const b = await r.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = fn;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+    toast('已下載 ' + fn);
+  } catch (e) {
+    window.open(u, '_blank', 'noopener');
+    toast('無跨域授權，已開原圖，請右鍵另存');
+  }
+}
 
 </script>
 </body>

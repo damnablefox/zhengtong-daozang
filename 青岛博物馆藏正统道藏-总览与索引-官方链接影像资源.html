@@ -478,6 +478,7 @@ function openViewer(seq, start){
   const th = THUMB[String(seq)];
   const f = FUNS.find(x => x[0] === seq);
   if(!th || !th.length){ toast('該函無影像'); return; }
+  if(V.seq !== seq) clearCache();
   V.seq = seq; V.imgs = th; V.idx = (start && start > 0 && start < th.length) ? start : 0;
   $('#vTitle').textContent = '第 ' + String(seq).padStart(4,'0') + ' 函 · ' + (f ? f[1] : '');
   $('#vthumbs').innerHTML = th.map((_, i) =>
@@ -504,7 +505,8 @@ function vGo(i){
   if(act) act.scrollIntoView({block:'nearest', inline:'center'});
   applyZoom();
   st.scrollLeft = st.scrollWidth; st.scrollTop = 0;
-  if(V.idx + 1 < V.imgs.length){ const pre = new Image(); pre.src = BASE + V.imgs[V.idx + 1]; }
+  preloadFig(V.idx - 1);
+  preloadFig(V.idx + 1);
 }
 function vClose(){ $('#viewer').hidden = true; document.body.style.overflow = ''; $('#vimg').removeAttribute('src'); ZOOM = 1; $('#vimg').style.height = ''; $('#vimg').style.width = ''; }
 function vMode(m){
@@ -643,6 +645,23 @@ async function dlFig(seq, idx){
 }
 
 renderGrid();
+
+
+/* ── 前后幅缓存（单幅 13–16 MB，上限 5 张） ── */
+const PCACHE = new Map();
+function preloadFig(k){
+  if(k < 0 || k >= V.imgs.length) return;
+  const key = V.seq + ':' + k;
+  if(PCACHE.has(key)) return;
+  const im = new Image();
+  im.src = BASE + V.imgs[k];
+  PCACHE.set(key, im);
+  if(PCACHE.size > 5){
+    const oldest = PCACHE.keys().next().value;
+    PCACHE.delete(oldest);
+  }
+}
+function clearCache(){ PCACHE.clear(); }
 
 </script>
 </body>

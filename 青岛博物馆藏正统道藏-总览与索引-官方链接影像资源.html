@@ -206,7 +206,6 @@
   .vth{border:1px solid rgba(255,255,255,.18);background:transparent;color:#b8ad96;border-radius:2px;min-width:42px;padding:4px 8px;font-family:var(--f-kai);font-size:12px;cursor:pointer;font-variant-numeric:tabular-nums}
   .vth:hover{border-color:rgba(255,255,255,.45);color:#f2ead9}
   .vth.on{background:#e8e0d0;color:#161412;border-color:#e8e0d0}
-  td .fn{display:block;font-family:var(--f-song);font-size:16px;letter-spacing:.14em;color:var(--accent);line-height:1.35}
 </style>
 </head>
 <body>
@@ -262,7 +261,7 @@
   <div id="flatView" hidden>
     <div class="table-wrap">
       <table>
-        <thead><tr><th style="width:72px">函序</th><th style="width:74px">函號</th><th>幅號</th>
+        <thead><tr><th style="width:72px">函序</th><th style="width:74px">函號</th><th>幅次</th>
         <th style="width:70px">幅序</th><th style="width:132px">操作</th></tr></thead>
         <tbody id="flatbody"></tbody>
       </table>
@@ -310,9 +309,6 @@ function pagerHTML(cur, pages, fn){
       onkeydown="if(event.key==='Enter'){event.preventDefault();${fn}(+this.value)}"> / ${pages}</span>
     <button ${cur>=pages?'disabled':''} onclick="${fn}(${cur+1})">下一頁</button>`;
 }
-const CN_NUM = ['零','一','二','三','四','五','六','七','八','九','十'];
-function cnNum(n){ if(n <= 10) return CN_NUM[n]; if(n < 20) return '十' + CN_NUM[n-10];
-  const t = Math.floor(n/10), r = n%10; return CN_NUM[t] + '十' + (r ? CN_NUM[r] : ''); }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function imgPath(f, i){ const a = THUMB[String(f[0])]; return (a && a[i-1]) ? BASE + a[i-1] : "#"; }
 $('#strip').innerHTML = FUNS.map(f => f[2] === 0
@@ -360,7 +356,7 @@ function renderGrid(){
   $('#grid').innerHTML = list.map(f => {
     const [seq, zi, cnt, mb, folder] = f;
     const chips = Array.from({length: cnt}, (_, i) =>
-      `<a href="#" onclick="event.preventDefault();openViewer(${seq},${i})" title="第 ${i+1} 幅">${esc(zi)}${cnNum(i+1)}</a>`).join('');
+      `<a href="#" onclick="event.preventDefault();openViewer(${seq},${i})" title="第 ${i+1} 幅">${String(i+1).padStart(2,'0')}</a>`).join('');
     if(cnt === 0){
       return `<div class="card missing" id="fun-${seq}" data-seq="${seq}">
         <div class="top"><span class="zi-t">${esc(zi)}</span><span class="seq">第 ${String(seq).padStart(3,'0')} 函</span></div>
@@ -403,7 +399,7 @@ function renderTable(){
         <td colspan="4" style="color:#a99d86">此函缺佚</td></tr>`;
     }
     const links = Array.from({length: cnt}, (_, i) =>
-      `<a class="fig" href="#" onclick="event.preventDefault();openViewer(${seq},${i})">${esc(zi)}${cnNum(i+1)}</a>`).join('');
+      `<a class="fig" href="#" onclick="event.preventDefault();openViewer(${seq},${i})">${String(i+1).padStart(2,'0')}</a>`).join('');
     return `<tr id="tfun-${seq}">
       <td>第 <b>${p4}</b> 函</td>
       <td class="z"><span class="zi">${esc(zi)}</span><span class="sub">道藏 第 ${seq} 函 · 整幅長卷</span></td>
@@ -428,7 +424,7 @@ function renderFlat(){
     return `<tr${r[2] === 1 ? ` id="ffun-${r[0]}"` : ''}>
       <td>第 <b>${String(r[0]).padStart(4,'0')}</b> 函</td>
       <td class="z"><span class="zi">${esc(r[1])}</span></td>
-      <td><span class="fn">${esc(r[1])}${cnNum(r[2])}</span><span class="sub">${esc(r[3])}</span></td>
+      <td>第 ${r[2]} 幅<span class="sub">${esc(r[3])}</span></td>
       <td>${r[2]}</td>
       <td><button class="btn" onclick="openViewer(${r[0]}, ${r[2] - 1})">閱覽</button>
         <button class="btn" onclick="dlFig(${r[0]}, ${r[2] - 1})">下載</button></td>
@@ -482,7 +478,7 @@ function openViewer(seq, start){
   V.seq = seq; V.imgs = th; V.idx = (start && start > 0 && start < th.length) ? start : 0;
   $('#vTitle').textContent = '第 ' + String(seq).padStart(4,'0') + ' 函 · ' + (f ? f[1] : '');
   $('#vthumbs').innerHTML = th.map((_, i) =>
-    `<button class="vth" data-i="${i}" onclick="vGo(${i})">${cnNum(i+1)}</button>`).join('');
+    `<button class="vth" data-i="${i}" onclick="vGo(${i})">${String(i+1).padStart(2,'0')}</button>`).join('');
   $('#viewer').hidden = false;
   document.body.style.overflow = 'hidden';
   vGo(V.idx);
@@ -617,7 +613,7 @@ async function dlFig(seq, idx){
   if(!th || !th[idx]){ toast('無此幅'); return; }
   const url = BASE + th[idx];
   const nm = (FUNS.find(x => x[0] === seq) || [0,''])[1];
-  const fn = String(seq).padStart(4,'0') + (nm ? '_' + nm : '') + cnNum(idx + 1) + '.jpg';
+  const fn = String(seq).padStart(4,'0') + (nm ? '_' + nm : '') + '_' + String(idx + 1).padStart(2,'0') + '.jpg';
   toast('開始下載第 ' + String(seq).padStart(4,'0') + ' 函 第 ' + (idx + 1) + ' 幅…');
   try {
     const res = await fetch(url);

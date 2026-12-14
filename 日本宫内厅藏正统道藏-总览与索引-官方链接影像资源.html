@@ -161,7 +161,7 @@
     .names{grid-template-columns:1fr}
   }
   /* 内置阅览器 */
-  .viewer{position:fixed;inset:0;z-index:200;background:#161412;display:flex;flex-direction:column}
+  .viewer{position:fixed;inset:0;z-index:200;background:#161412;display:flex;flex-direction:row}
   .viewer[hidden]{display:none}
   .vbar{flex:0 0 auto;display:flex;align-items:center;gap:11px;padding:9px 16px;background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.12);color:#e8e0d0;font-size:13px;flex-wrap:wrap}
   .vbar .vt{font-family:var(--f-song);font-size:15px;letter-spacing:.08em;color:#f2ead9}
@@ -184,6 +184,17 @@
   .vth.on{background:#e8e0d0;color:#161412;border-color:#e8e0d0}
   .vload{color:#d9a441;font-size:12px;letter-spacing:.06em;animation:vPulse 1.2s ease-in-out infinite}
   @keyframes vPulse{0%,100%{opacity:.4}50%{opacity:1}}
+  .vmain{flex:1;min-width:0;display:flex;flex-direction:column}
+  .vside{flex:0 0 248px;width:248px;background:#1b1916;border-right:1px solid rgba(255,255,255,.1);padding:20px 18px;overflow-y:auto;color:#cfc5b2;font-size:12.5px;line-height:1.8}
+  .vside .vs-t{font-family:var(--f-song);font-size:15.5px;line-height:1.65;letter-spacing:.09em;color:#f2ead9}
+  .vside .vs-k{color:#7c7260;font-size:10.5px;letter-spacing:.14em;margin-top:16px;margin-bottom:4px}
+  .vside .vs-v{color:#ddd3c0;font-family:var(--f-kai)}
+  .vside .vs-v b{color:#f2ead9;font-weight:400;font-family:var(--f-song);letter-spacing:.06em}
+  .vside .vs-cur{margin-top:18px;padding:10px 12px;background:rgba(156,43,35,.16);border-left:2px solid #9c2b23;border-radius:2px;color:#e6dcc9;line-height:1.85}
+  .vside .vs-cur .n{font-family:var(--f-song);font-size:14px;letter-spacing:.08em;color:#f4ecda}
+  .vside .vs-cur .s{font-size:11.5px;color:#b9ad97}
+  .vside .vs-foot{margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);font-size:11px;color:#7c7260;line-height:1.7}
+  @media(max-width:880px){.vside{display:none}}
 </style>
 </head>
 <body>
@@ -233,6 +244,16 @@
 </footer>
 <div class="toast" id="toast"></div>
 <div class="viewer" id="viewer" hidden>
+  <aside class="vside">
+    <div class="vs-t">日本宮内廳<br>書陵部藏正統道藏</div>
+    <div class="vs-k">規模</div>
+    <div class="vs-v">4,139 帖 · 97,868 葉<br>1,279 經種</div>
+    <div class="vs-k">影像來源</div>
+    <div class="vs-v">宮内廳書陵部<br><span style="font-size:11px;color:#8a7f6b">db2.sido.keio.ac.jp</span></div>
+    <div class="vs-cur" id="vsCur"><span class="s">尚未選帖</span></div>
+    <div class="vs-foot">← → 翻葉　Home / End 首末<br>滾輪縮放　拖動平移<br>Esc 關閉</div>
+  </aside>
+  <div class="vmain">
   <div class="vbar">
     <span class="vt" id="vTitle">—</span>
     <span class="vc" id="vCount">—</span>
@@ -256,6 +277,7 @@
   </div>
   <div class="vstage fit-h" id="vstage"><img id="vimg" alt="" draggable="false"></div>
   <div class="vthumbs" id="vthumbs"></div>
+  </div>
 </div>
 
 
@@ -453,6 +475,8 @@ function openViewer(v, start){
   $('#vOff').href = viewerUrl(v);
   $('#vthumbs').innerHTML = Array.from({length: pages}, (_, i) =>
     `<button class="vth" data-i="${i}" onclick="vGo(${i})">${String(i+1).padStart(2,'0')}</button>`).join('');
+  $('#vsCur').innerHTML = '<div class="n">第 ' + p4(v) + ' 帖</div><div class="s">' +
+    (r ? nameOf(r[2]) : '') + '</div><div class="s">共 ' + pages + ' 葉</div>';
   $('#viewer').hidden = false;
   document.body.style.overflow = 'hidden';
   vGo(V.idx);
@@ -469,6 +493,13 @@ function vGo(i){
   const u = imgUrl(V.v, V.idx + 1, V.res);
   img.src = u;
   $('#vCount').textContent = (V.idx + 1) + ' / ' + V.pages;
+  const vs = $('#vsCur');
+  if(vs){
+    const r2 = ROWS.find(x => x[0] === V.v);
+    vs.innerHTML = '<div class="n">第 ' + p4(V.v) + ' 帖</div>' +
+      '<div class="s">' + (r2 ? nameOf(r2[2]) : '') + '</div>' +
+      '<div class="s">第 ' + (V.idx + 1) + ' / ' + V.pages + ' 葉</div>';
+  }
   document.querySelectorAll('.vth').forEach(b => b.classList.toggle('on', +b.dataset.i === V.idx));
   const act = document.querySelector('.vth.on');
   if(act) act.scrollIntoView({block:'nearest', inline:'center'});

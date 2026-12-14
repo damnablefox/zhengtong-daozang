@@ -171,7 +171,7 @@
   .chip .cv{font-size:11px;color:var(--muted);margin-left:5px;letter-spacing:0}
   .chip:hover .cv{color:rgba(255,255,255,.88)}
   /* 冊名頁查看 */
-  .cover{position:fixed;inset:0;z-index:200;background:#161412;display:flex;flex-direction:column}
+  .cover{position:fixed;inset:0;z-index:200;background:#161412;display:flex;flex-direction:row}
   .cover[hidden]{display:none}
   .cbar{flex:0 0 auto;display:flex;align-items:center;gap:11px;padding:9px 16px;background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.12);color:#e8e0d0;font-size:13px;flex-wrap:wrap}
   .cbar .ct{font-family:var(--f-song);font-size:15px;letter-spacing:.08em;color:#f2ead9}
@@ -182,6 +182,16 @@
   .cbtn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.45)}
   .cstage{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;background:#0d0c0b;padding:18px}
   .cstage img{display:block;max-width:100%;max-height:100%;background:#0d0c0b;box-shadow:0 10px 44px rgba(0,0,0,.6)}
+  .cmain{flex:1;min-width:0;display:flex;flex-direction:column}
+  .cside{flex:0 0 248px;width:248px;background:#1b1916;border-right:1px solid rgba(255,255,255,.1);padding:20px 18px;overflow-y:auto;color:#cfc5b2;font-size:12.5px;line-height:1.8}
+  .cside .cs-t{font-family:var(--f-song);font-size:15.5px;line-height:1.65;letter-spacing:.09em;color:#f2ead9}
+  .cside .cs-k{color:#7c7260;font-size:10.5px;letter-spacing:.14em;margin-top:16px;margin-bottom:4px}
+  .cside .cs-v{color:#ddd3c0;font-family:var(--f-kai)}
+  .cside .cs-cur{margin-top:18px;padding:10px 12px;background:rgba(156,43,35,.16);border-left:2px solid #9c2b23;border-radius:2px;color:#e6dcc9;line-height:1.85}
+  .cside .cs-cur .n{font-family:var(--f-song);font-size:14px;letter-spacing:.08em;color:#f4ecda}
+  .cside .cs-cur .s{font-size:11.5px;color:#b9ad97}
+  .cside .cs-foot{margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);font-size:11px;color:#7c7260;line-height:1.7}
+  @media(max-width:880px){.cside{display:none}}
 </style>
 </head>
 <body>
@@ -231,6 +241,16 @@
 </footer>
 <div class="toast" id="toast"></div>
 <div class="cover" id="coverView" hidden>
+  <aside class="cside">
+    <div class="cs-t">中國國家圖書館<br>藏正統道藏</div>
+    <div class="cs-k">規模</div>
+    <div class="cs-v">4,752 冊 · 199,359 頁<br>正統《道藏》＋萬曆《續道藏》</div>
+    <div class="cs-k">館藏號</div>
+    <div class="cs-v">善本 02607 / 02608</div>
+    <div class="cs-cur" id="csCur"><span class="s">尚未選冊</span></div>
+    <div class="cs-foot">← → 換冊　PageUp / PageDown<br>Esc 關閉<br>書影僅 564 × 858，無逐頁圖</div>
+  </aside>
+  <div class="cmain">
   <div class="cbar">
     <span class="ct" id="cTitle">—</span>
     <span class="cc" id="cCount">—</span>
@@ -242,6 +262,7 @@
     <button class="cbtn" onclick="covClose()">關閉</button>
   </div>
   <div class="cstage"><img id="cImg" alt=""></div>
+  </div>
 </div>
 
 
@@ -416,6 +437,12 @@ function showCover(){
   $('#cTitle').textContent = '第 ' + p4(v) + ' 冊 · ' + bookName(b);
   $('#cCount').textContent = (COV.idx + 1) + ' / ' + ROWS.length;
   $('#cMeta').textContent = obj + ' · ' + pg + ' 頁';
+  const cs = $('#csCur');
+  if(cs){
+    cs.innerHTML = '<div class="n">第 ' + p4(v) + ' 冊</div>' +
+      '<div class="s">' + bookName(b) + '</div>' +
+      '<div class="s">' + obj + ' · ' + pg + ' 頁</div>';
+  }
   const u = coverUrl(obj);
   $('#cImg').src = u;
   $('#cDl').href = u;

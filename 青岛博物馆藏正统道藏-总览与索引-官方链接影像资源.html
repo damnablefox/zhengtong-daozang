@@ -486,18 +486,67 @@ function vGo(i){
   if(!V.imgs.length) return;
   V.idx = Math.min(Math.max(i, 0), V.imgs.length - 1);
   const u = BASE + V.imgs[V.idx];
-  const img = $('#vimg');
+  const img = $('#vimg'), st = $('#vstage');
+  ZOOM = 1;
+  img.style.height = ''; img.style.width = '';
+  img.onload = () => { applyZoom(); st.scrollLeft = st.scrollWidth; st.scrollTop = 0; };
   img.src = u;
   $('#vCount').textContent = (V.idx + 1) + ' / ' + V.imgs.length;
   $('#vdl').href = u;
   document.querySelectorAll('.vth').forEach(b => b.classList.toggle('on', +b.dataset.i === V.idx));
   const act = document.querySelector('.vth.on');
   if(act) act.scrollIntoView({block:'nearest', inline:'center'});
-  $('#vstage').scrollLeft = 0; $('#vstage').scrollTop = 0;
+  applyZoom();
+  st.scrollLeft = st.scrollWidth; st.scrollTop = 0;
   if(V.idx + 1 < V.imgs.length){ const pre = new Image(); pre.src = BASE + V.imgs[V.idx + 1]; }
 }
-function vClose(){ $('#viewer').hidden = true; document.body.style.overflow = ''; $('#vimg').removeAttribute('src'); }
-function vMode(m){ $('#vstage').className = 'vstage ' + m; }
+function vClose(){ $('#viewer').hidden = true; document.body.style.overflow = ''; $('#vimg').removeAttribute('src'); ZOOM = 1; $('#vimg').style.height = ''; $('#vimg').style.width = ''; }
+function vMode(m){
+  $('#vstage').className = 'vstage ' + m;
+  ZOOM = 1;
+  const img = $('#vimg'), st = $('#vstage');
+  img.style.height = ''; img.style.width = '';
+  applyZoom();
+  st.scrollLeft = st.scrollWidth;
+}
+/* ── 缩放（滚轮，以指针为锚点） ── */
+let ZOOM = 1;
+function applyZoom(){
+  const img = $('#vimg'), st = $('#vstage');
+  if(!img || !st) return;
+  if(st.classList.contains('fit-h')){
+    const base = Math.max(240, window.innerHeight - 112);
+    img.style.height = (base * ZOOM) + 'px';
+    img.style.width = 'auto';
+    img.style.maxWidth = 'none';
+  } else {
+    img.style.width = (ZOOM * 100) + '%';
+    img.style.height = 'auto';
+  }
+}
+(function bindWheel(){
+  const st = document.getElementById('vstage');
+  if(!st) return;
+  st.addEventListener('wheel', e => {
+    const v = document.getElementById('viewer');
+    if(!v || v.hidden) return;
+    const img = document.getElementById('vimg');
+    if(!img || !img.naturalWidth) return;
+    e.preventDefault();
+    const r = st.getBoundingClientRect();
+    const ox = e.clientX - r.left, oy = e.clientY - r.top;
+    const ix = st.scrollLeft + ox, iy = st.scrollTop + oy;
+    const oldW = img.offsetWidth || 1;
+    const factor = e.deltaY < 0 ? 1.16 : 1 / 1.16;
+    const nz = Math.min(Math.max(ZOOM * factor, 0.25), 8);
+    if(Math.abs(nz - ZOOM) < 1e-4) return;
+    ZOOM = nz;
+    applyZoom();
+    const k = (img.offsetWidth || 1) / oldW;
+    st.scrollLeft = ix * k - ox;
+    st.scrollTop = iy * k - oy;
+  }, {passive: false});
+})();
 document.addEventListener('keydown', e => {
   const v = document.getElementById('viewer');
   if(!v || v.hidden) return;

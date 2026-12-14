@@ -355,7 +355,7 @@ function renderGrid(){
   $('#grid').innerHTML = list.map(f => {
     const [seq, zi, cnt, mb, folder] = f;
     const chips = Array.from({length: cnt}, (_, i) =>
-      `<a href="${imgPath(f,i+1)}" target="_blank" rel="noopener">${String(i+1).padStart(2,'0')}</a>`).join('');
+      `<a href="#" onclick="event.preventDefault();openViewer(${seq},${i})" title="第 ${i+1} 幅">${String(i+1).padStart(2,'0')}</a>`).join('');
     if(cnt === 0){
       return `<div class="card missing" id="fun-${seq}" data-seq="${seq}">
         <div class="top"><span class="zi-t">${esc(zi)}</span><span class="seq">第 ${String(seq).padStart(3,'0')} 函</span></div>
@@ -398,7 +398,7 @@ function renderTable(){
         <td colspan="4" style="color:#a99d86">此函缺佚</td></tr>`;
     }
     const links = Array.from({length: cnt}, (_, i) =>
-      `<a class="fig" href="${imgPath(f,i+1)}" target="_blank" rel="noopener">${String(i+1).padStart(2,'0')}</a>`).join('');
+      `<a class="fig" href="#" onclick="event.preventDefault();openViewer(${seq},${i})">${String(i+1).padStart(2,'0')}</a>`).join('');
     return `<tr id="tfun-${seq}">
       <td>第 <b>${p4}</b> 函</td>
       <td class="z"><span class="zi">${esc(zi)}</span><span class="sub">道藏 第 ${seq} 函 · 整幅長卷</span></td>

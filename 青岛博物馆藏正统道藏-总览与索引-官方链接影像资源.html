@@ -371,7 +371,7 @@ function renderTable(){
       <td>${cnt} 幅</td>
       <td>${mb.toFixed(1)} MB</td>
       <td class="figs">${links}</td>
-      <td><button class="btn" onclick="copyFun(${seq})">複製全函</button></td>
+      <td><a class="btn" href="https://www.4dmodel.com/SuperTwoCustom/QingDao/#/text/24" target="_blank" rel="noopener" title="進入平台後選第 ${seq} 函「${zi}」">閱覽全函</a></td>
     </tr>`;
   }).join('');
   $('#funPager').innerHTML = pagerHTML(state.funPage, pages, 'goFun');
@@ -399,14 +399,6 @@ function renderFlat(){
 }
 function goFun(p){ state.funPage = p; renderTable(); window.scrollTo({top: document.querySelector('.table-wrap').offsetTop - 90, behavior:'smooth'}); }
 function goFlat(p){ state.flatPage = p; renderFlat(); window.scrollTo({top: document.querySelector('#flatView .table-wrap').offsetTop - 90, behavior:'smooth'}); }
-function copyFun(seq){
-  const a = THUMB[String(seq)];
-  if(!a) return;
-  const text = a.map(t => BASE + t).join('\n');
-  navigator.clipboard?.writeText(text)
-    .then(()=>toast(`已複製第 ${String(seq).padStart(4,'0')} 函 ${a.length} 條連結`))
-    .catch(()=>toast('複製失敗，請檢查瀏覽器權限'));
-}
 function copyUrl(t){
   const u = BASE + t;
   navigator.clipboard?.writeText(u).then(()=>toast('已複製：'+u)).catch(()=>toast(u));

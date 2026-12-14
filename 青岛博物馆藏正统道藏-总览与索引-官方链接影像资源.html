@@ -507,8 +507,8 @@ document.addEventListener('keydown', e => {
 });
 
 
-/* ── 手形拖动（含惯性） ── */
-const DG = { on:false, x:0, y:0, sl:0, st:0, vx:0, vy:0, lt:0, raf:0 };
+/* ── 手形拖动（无惯性，松手即停） ── */
+const DG = { on:false, x:0, y:0, sl:0, st:0 };
 function dgStart(e){
   if(e.button !== undefined && e.button !== 0) return;
   const st = document.getElementById('vstage');
@@ -516,8 +516,6 @@ function dgStart(e){
   DG.on = true;
   DG.x = e.clientX; DG.y = e.clientY;
   DG.sl = st.scrollLeft; DG.st = st.scrollTop;
-  DG.vx = 0; DG.vy = 0; DG.lt = performance.now();
-  cancelAnimationFrame(DG.raf);
   st.classList.add('dragging');
   if(st.setPointerCapture && e.pointerId !== undefined){
     try { st.setPointerCapture(e.pointerId); } catch(err){}
@@ -528,29 +526,15 @@ function dgMove(e){
   if(!DG.on) return;
   const st = document.getElementById('vstage');
   if(!st) return;
-  const dx = e.clientX - DG.x, dy = e.clientY - DG.y;
-  st.scrollLeft = DG.sl - dx;
-  st.scrollTop = DG.st - dy;
-  const now = performance.now(), dt = now - DG.lt;
-  if(dt > 0){ DG.vx = dx / dt; DG.vy = dy / dt; DG.lt = now; }
+  st.scrollLeft = DG.sl - (e.clientX - DG.x);
+  st.scrollTop = DG.st - (e.clientY - DG.y);
   e.preventDefault();
 }
 function dgEnd(e){
   if(!DG.on) return;
   DG.on = false;
   const st = document.getElementById('vstage');
-  if(!st) return;
-  st.classList.remove('dragging');
-  let vx = DG.vx * 16, vy = DG.vy * 16;
-  if(Math.abs(vx) < 1.2 && Math.abs(vy) < 1.2) return;
-  const step = () => {
-    if(Math.abs(vx) < 0.35 && Math.abs(vy) < 0.35) return;
-    st.scrollLeft -= vx;
-    st.scrollTop -= vy;
-    vx *= 0.93; vy *= 0.93;
-    DG.raf = requestAnimationFrame(step);
-  };
-  DG.raf = requestAnimationFrame(step);
+  if(st) st.classList.remove('dragging');
 }
 (function bindDrag(){
   const st = document.getElementById('vstage');

@@ -531,6 +531,11 @@ function showCover(){
 function covGo(d){
   COV.idx = Math.min(Math.max(COV.idx + d, 0), ROWS.length - 1);
   showCover();
+  if(VS.cur !== COV.idx){
+    VS.cur = COV.idx;
+    VS.page = Math.floor(COV.idx / VS.per) + 1;
+    vsRender();
+  }
 }
 function covClose(){
   ztCloseZone();

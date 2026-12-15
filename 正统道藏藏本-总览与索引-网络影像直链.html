@@ -99,6 +99,8 @@
   .zpg{border:1px solid var(--line-2);background:rgba(255,255,255,.6);border-radius:2px;min-width:20px;padding:0 5px;line-height:1.5;cursor:pointer;color:var(--ink-2);font-family:var(--f-kai);font-size:11px}
   .zpg:hover:not(:disabled){border-color:var(--zc,var(--seal));color:var(--zc,var(--seal))}
   .zpg:disabled{opacity:.35;cursor:default}
+  .zpgi{width:34px;text-align:center;padding:0 2px;border:1px solid var(--line-2);border-radius:2px;background:rgba(255,255,255,.7);font-family:var(--f-kai);font-size:11px;color:var(--ink-2);outline:none;font-variant-numeric:tabular-nums}
+  .zpgi:focus{border-color:var(--zc,var(--seal));color:var(--zc,var(--seal))}
   .zone-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-top:2px;padding-right:2px}
   .zone-list::-webkit-scrollbar{width:5px}
   .zone-list::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
@@ -165,9 +167,16 @@ let zState = { coll:null, page:1, pages:0 };
 function zonePagerRewrite(){
   zonePagerEl.innerHTML = zState.pages > 1
     ? `<button class="zpg" data-n="${zState.page-1}"${zState.page<=1?' disabled':''}>‹</button>`
-      + `<span>${zState.page} / ${zState.pages}</span>`
+      + `<input class="zpgi" type="text" inputmode="numeric" value="${zState.page}" title="輸入頁碼後按回車跳轉" onkeydown="if(event.key==='Enter'){event.preventDefault();zoneJump(this.value)}">`
+      + `<span>/ ${zState.pages}</span>`
       + `<button class="zpg" data-n="${zState.page+1}"${zState.page>=zState.pages?' disabled':''}>›</button>`
     : '';
+}
+function zoneJump(val){
+  let n = parseInt(val, 10);
+  if(isNaN(n)) n = zState.page;
+  n = Math.min(Math.max(n, 1), zState.pages);
+  zonePost({type:'zt-cmd', cmd:'page', n:n});
 }
 function zonePost(msg){
   if(frame.contentWindow) frame.contentWindow.postMessage(msg, '*');

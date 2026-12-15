@@ -115,7 +115,9 @@
 
   footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);font-size:12.5px;line-height:2;position:relative;z-index:1}
   footer b{color:var(--ink-2);font-weight:500;font-family:var(--f-song);letter-spacing:.08em}
-  footer a.src{color:var(--accent);border-bottom:1px solid var(--accent-soft);padding-bottom:1px;margin:0 5px;transition:.16s}
+    footer p{margin:0;padding-left:4.8em;text-indent:-4.8em}
+  footer p b.k{display:inline-block;width:4.8em;text-indent:0;color:var(--ink-2);font-weight:500;font-family:var(--f-song);letter-spacing:.12em}
+footer a.src{color:var(--accent);border-bottom:1px solid var(--accent-soft);padding-bottom:1px;margin:0 5px;transition:.16s}
   footer a.src:hover{border-bottom-color:var(--accent);background:var(--accent-soft)}
   code{background:rgba(110,90,60,.09);padding:1px 6px;border-radius:2px;font-family:Consolas,monospace;font-size:11.5px;color:var(--ink-2)}
   .toast{
@@ -264,10 +266,10 @@
 </main>
 
 <footer class="wrap">
-  <p><b>來源</b>　日本宮内庁書陵部圖書寮文庫藏明正統十年內府刊《道藏》（書誌 ID A007074，函架番號 460.1），經「宮内庁書陵部収蔵漢籍集覧」數字化並以 IIIF 提供。<a class="src" href="https://db2.sido.keio.ac.jp/kanseki/bib_detail?bibid=007074" target="_blank" rel="noopener">原平台條目 ↗</a>　影像權利歸宮内庁書陵部所有，本頁僅作目錄索引與取用導航。</p>
-  <p><b>結構</b>　全帙 4,139 帖，帖號 007074-0001 至 007074-4182（其間 43 個帖號為館方編號跳空，非缺佚）。每帖含若干葉，葉號自 0001 起連續。</p>
-  <p><b>取用</b>　影像採 IIIF Image API，連結形如 <code>…/007074-0001/tif/007074-0001-0001.tif/full/1200,/0/default.jpg</code>。頁首「解析度」可切換 600–2048 或原圖；帖次索引點「閱覽」即在本頁逐葉翻閱，可縮放、跳葉。</p>
-  <p><b>用法</b>　快捷鍵 <code>/</code> 聚焦搜索，<code>Esc</code> 清空。經目索引點帖號、帖次索引點「閱覽」，均開內置閱覽器；支援滾輪縮放、手形拖動、葉號直達與解析度切換。影像無跨域授權，故不提供內置下載。</p>
+  <p><b class="k">來源</b>日本宮内庁書陵部圖書寮文庫藏明正統十年內府刊《道藏》（書誌 ID A007074，函架番號 460.1），經「宮内庁書陵部収蔵漢籍集覧」數字化並以 IIIF 提供。<a class="src" href="https://db2.sido.keio.ac.jp/kanseki/bib_detail?bibid=007074" target="_blank" rel="noopener">原平台條目 ↗</a>　影像權利歸宮内庁書陵部所有，本頁僅作目錄索引與取用導航。</p>
+  <p><b class="k">結構</b>全帙 4,139 帖，帖號 007074-0001 至 007074-4182（其間 43 個帖號為館方編號跳空，非缺佚）。每帖含若干葉，葉號自 0001 起連續；經目 1,279 種（含 266 種合帖小經）。</p>
+  <p><b class="k">取用</b>影像採 IIIF Image API，連結形如 <code>…/007074-0001/tif/007074-0001-0001.tif/full/1200,/0/default.jpg</code>。內置閱覽器可切換 600–2048 或原圖。</p>
+  <p><b class="k">用法</b>快捷鍵 <code>/</code> 聚焦搜索，<code>Esc</code> 清空。經目索引點帖號、帖次索引點「閱覽」，均開內置閱覽器；<code>←</code> <code>→</code> 翻葉（不跨帖），<code>↑</code> <code>↓</code> 換帖，<code>Home</code> / <code>End</code> 首末葉，<code>Esc</code> 關閉。影像無跨域授權，故不提供內置下載。</p>
 </footer>
 <div class="toast" id="toast"></div>
 <div class="viewer" id="viewer" hidden>

@@ -274,7 +274,7 @@
       <div class="vs-k vs-head"><span>冊次</span><span class="vs-page" id="vsPager"></span></div>
       <div class="vs-list" id="vsList"></div>
     </div>
-    <div class="vf">← → 換冊　PageUp / PageDown<br>Esc 關閉</div>
+    <div class="vf">↑ ↓ 換冊<br>Esc 關閉</div>
   </aside>
   <div class="cmain">
   <div class="cbar">
@@ -546,8 +546,9 @@ function covClose(){
 document.addEventListener('keydown', e => {
   const el = document.getElementById('coverView');
   if(!el || el.hidden) return;
-  if(e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); covGo(1); }
-  else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); covGo(-1); }
+  if(e.key === 'ArrowUp' || e.key === 'PageUp'){ e.preventDefault(); covGo(-1); }
+  else if(e.key === 'ArrowDown' || e.key === 'PageDown'){ e.preventDefault(); covGo(1); }
+  else if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); }
   else if(e.key === 'Escape'){ covClose(); }
 });
 

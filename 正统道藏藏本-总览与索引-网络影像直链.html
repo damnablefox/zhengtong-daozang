@@ -20,7 +20,7 @@
   }
 
   .side{
-    flex:0 0 236px;width:236px;height:100vh;overflow-y:auto;
+    flex:0 0 236px;width:236px;height:100vh;
     background:linear-gradient(180deg,#f8f3e8,#f2ebdc);
     border-right:1px solid var(--line);
     display:flex;flex-direction:column;padding:22px 0 16px;
@@ -118,9 +118,6 @@
   .zone-list .vfun:hover:not(.off){color:var(--zc,var(--seal));background:var(--accent-soft,rgba(0,0,0,.05))}
   .zone-list .vfun.on{background:var(--zc,var(--seal));color:#fff}
   .zone-list .vfun.off{opacity:.28;cursor:default;text-decoration:line-through}
-  .sf-info{margin-top:11px;padding-top:10px;border-top:1px solid var(--line-2);display:flex;flex-direction:column;gap:4px;font-size:10.5px;line-height:1.65}
-  .sf-info p{margin:0;padding-left:3.8em;text-indent:-3.8em;color:var(--muted)}
-  .sf-info p b.k{display:inline-block;width:3.8em;text-indent:0;font-family:var(--f-song);font-weight:500;color:var(--ink-2);letter-spacing:.08em}
 </style>
 </head>
 <body>
@@ -143,12 +140,7 @@
     <b>合計</b>　3 藏本<br>9,371 冊／帖／函<br>301,714 頁／幅
   
     <a class="repo" href="https://github.com/damnablefox/zhengtong-daozang" target="_blank" rel="noopener" title="GitHub 倉庫：源碼、Issues 與影像直鏈規則"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub 倉庫</a>
-    <div class="sf-info">
-      <p><b class="k">來源</b>中國國家圖書館善本 02607／02608、青島市博物館敕賜嶗山太清宮、日本宮内廳書陵部書誌 007074。</p>
-      <p><b class="k">結構</b>3 藏本 · 9,371 冊／帖／函 · 301,714 頁／幅 · 2,730 經目；各分冊獨立內嵌，互不依賴。</p>
-      <p><b class="k">取用</b>國圖 <code>read.nlc.cn/img1/img892/</code>；青博 <code>sit-qingdaobwg.4dage.com</code>；宮内廳 <code>db2.sido.keio.ac.jp/iipsrv/</code>。</p>
-      <p><b class="k">用法</b>左側切換藏本；開內置閱覽器時側欄顯示冊次／千字文函次／帖次列表。<code>/</code> 聚焦搜索，<code>Esc</code> 清空。</p>
-    </div>
+    
   </div>
 </aside>
 

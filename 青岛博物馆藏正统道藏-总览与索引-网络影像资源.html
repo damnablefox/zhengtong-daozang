@@ -269,7 +269,7 @@ footer a.src{color:var(--accent);border-bottom:1px solid var(--accent-soft);padd
       <button data-view="fun">函次索引</button>
       <button data-view="flat">幅次索引</button>
     </div>
-    <div class="search"><input id="q" type="search" placeholder="搜千字文函號或函序，如「天」「120」" autocomplete="off"></div>
+    <div class="search"><input id="q" type="search" placeholder="搜千字文函目或函序，如「天」「120」" autocomplete="off"></div>
   </div>
 </div>
 
@@ -283,7 +283,7 @@ footer a.src{color:var(--accent);border-bottom:1px solid var(--accent-soft);padd
   <div id="tableView" hidden>
     <div class="table-wrap">
       <table>
-        <thead><tr><th style="width:72px">函序</th><th style="width:216px">函號</th><th style="width:70px">幅數</th><th style="width:88px">體積</th><th>影像</th><th style="width:106px">操作</th></tr></thead>
+        <thead><tr><th style="width:72px">函序</th><th style="width:216px">函目</th><th style="width:70px">幅數</th><th style="width:88px">體積</th><th>影像</th><th style="width:106px">操作</th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
     </div>
@@ -292,7 +292,7 @@ footer a.src{color:var(--accent);border-bottom:1px solid var(--accent-soft);padd
   <div id="flatView" hidden>
     <div class="table-wrap">
       <table>
-        <thead><tr><th style="width:72px">函序</th><th style="width:74px">函號</th><th>影像</th>
+        <thead><tr><th style="width:72px">函序</th><th style="width:74px">函目</th><th>影像</th>
         <th style="width:70px">幅序</th><th style="width:132px">操作</th></tr></thead>
         <tbody id="flatbody"></tbody>
       </table>
@@ -303,7 +303,7 @@ footer a.src{color:var(--accent);border-bottom:1px solid var(--accent-soft);padd
 
 <footer class="wrap">
   <p><b class="k">來源</b>青島市博物館藏明正統十年內府刻版《道藏》，萬曆二十七年敕賜嶗山太清宮，為該館鎮館之寶，入選第一批國家珍貴古籍名錄。<a class="src" href="https://www.4dmodel.com/SuperTwoCustom/QingDao/#/text/24" target="_blank" rel="noopener">原平台條目 ↗</a>　影像版權歸青島市博物館所有，本頁僅作目錄索引與網絡取用導航。</p>
-  <p><b class="k">結構</b>共 478 函（480 函位）、4,487 幅、57.79 GB；函序依千字文原位編為 0001–0480，館藏缺第 169「知」、第 201「景」二函，編號留空不補。單幅為整冊展開長卷（例 23,674 × 720 像素，約 13–15 MB），影像路徑 <code>{函序4位}_{函號}/{函號}_{幅序4位}.jpg</code>。</p>
+  <p><b class="k">結構</b>共 478 函（480 函位）、4,487 幅、57.79 GB；函序依千字文原位編為 0001–0480，館藏缺第 169「知」、第 201「景」二函，編號留空不補。單幅為整冊展開長卷（例 23,674 × 720 像素，約 13–15 MB），影像路徑 <code>{函序4位}_{函目}/{函目}_{幅序4位}.jpg</code>。</p>
   <p><b class="k">取用</b>影像直鏈 <code>sit-qingdaobwg.4dage.com{thumb}</code>（響應帶 CORS，可取字節）；函目 API <code>…/api/show/dir/getList/24</code>，函內 <code>…/api/show/content/getList/24?dirId={dirId}</code>。內置閱覽器可縮放、拖動，並可「下載本幅」存為 <code>0001_天_01.jpg</code>。</p>
   <p><b class="k">用法</b>快捷鍵 <code>/</code> 聚焦搜索，<code>Esc</code> 清空。函次索引「閱覽全函」、幅次索引「閱覽」與幅號鏈接均開內置閱覽器；<code>←</code> <code>→</code> 換幅（不跨函），<code>↑</code> <code>↓</code> 換函，<code>Esc</code> 關閉。</p>
 </footer>
@@ -319,7 +319,7 @@ footer a.src{color:var(--accent);border-bottom:1px solid var(--accent-soft);padd
       <div class="vs-v">敕賜嶗山太清宮<br><span class="vsm">4dmodel.com</span></div>
     </div>
     <div class="vs-fbox">
-      <div class="vs-k">千字文函次</div>
+      <div class="vs-k">千字文函目</div>
       <div class="vs-funs" id="vsFuns"></div>
     </div>
     <div class="vf">← → 換幅　↑ ↓ 換函<br>滾輪縮放　拖動平移<br>Esc 關閉</div>
@@ -526,7 +526,7 @@ function ztZone(){
   if(!ztEmbedded()) return;
   const box=$('#vsFuns'); const view=$('#viewer');
   if(!box || !view || view.hidden) return;
-  window.parent.postMessage({type:'zt-zone', coll:'qd', title:'千字文函次', html:box.innerHTML,
+  window.parent.postMessage({type:'zt-zone', coll:'qd', title:'千字文函目', html:box.innerHTML,
     page:1, pages:0, grid:true}, '*');
 }
 function ztCloseZone(){ if(ztEmbedded()) window.parent.postMessage({type:'zt-close', coll:'qd'}, '*'); }
@@ -570,7 +570,7 @@ function vGo(i){
   preloadFig(V.idx - 1);
   preloadFig(V.idx + 1);
 }
-/* ── 側欄千字文函次表 ── */
+/* ── 側欄千字文函目表 ── */
 function renderVsFuns(){
   const box = $('#vsFuns');
   if(!box) return;

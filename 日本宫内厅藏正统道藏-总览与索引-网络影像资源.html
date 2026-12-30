@@ -1567,6 +1567,12 @@ window.addEventListener('message', e => {
   else if(d.type === 'zt-nav-open' && d.coll === 'keio' && d.key){ const p = svKeioPayload(d.key, 0); if(p) svPost(p); }
 });
 
+window.addEventListener('message', e => {
+  const d = e.data || {};
+  if(window.self === window.top) return;
+  if(d.type === 'zt-open-first' && d.coll === 'keio'){ if(ROWS.length){ const p = svKeioPayload(ROWS[0][0], 0); if(p) svPost(p); } }
+});
+
 function rvOpenContext(ctx){
   try{
     const han = String(ctx && ctx.han || '').trim();

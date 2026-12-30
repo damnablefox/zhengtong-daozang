@@ -682,6 +682,7 @@ footer a.src{color:var(--accent);border-bottom:1px solid var(--accent-soft);padd
   .viewer .vbtn,.viewer .cbtn,.pdfview .vbtn,.pdfview .cbtn,.cover .vbtn,.cover .cbtn{background:rgba(255,255,255,.07)!important}
   .viewer .vsel,.viewer .pvnum,.pdfview .vsel,.pdfview .pvnum,.cover .vsel,.cover .pvnum{background:rgba(255,255,255,.07)!important}
   .vstage-wrap img,.vstage-wrap canvas,.vstage-wrap iframe{filter:none!important}
+  #vstage img.qd-loading{opacity:.35;transition:opacity .15s ease}
 </style>
 </head>
 <body>
@@ -1037,10 +1038,7 @@ function vGo(i){
   const img = $('#vimg'), st = $('#vstage');
   ZOOM = 1;
   img.style.height = ''; img.style.width = '';
-  loadTip(true);
-  img.onload = () => { applyZoom(); st.scrollLeft = st.scrollWidth; st.scrollTop = 0; loadTip(false); };
-  img.onerror = () => { loadTip(false); toast('影像載入失敗'); };
-  img.src = u;
+  loadQdNetImg(u, () => { applyZoom(); st.scrollLeft = st.scrollWidth; st.scrollTop = 0; });
   $('#vCount').textContent = (V.idx + 1) + ' / ' + V.imgs.length;
   const fv = FUNS.find(x => x[0] === V.seq);
   if(fv) $('#vTitle').textContent = '第 ' + String(V.seq).padStart(4,'0') + ' 函 · ' + fv[1] + ' · ' + funhao(V.seq, V.idx + 1) + ' · 第 ' + String(figNo(V.seq, V.idx + 1)).padStart(4,'0') + ' 幅';
@@ -1224,19 +1222,100 @@ renderAll();
 
 /* ── 前后幅缓存（单幅 13–16 MB，上限 5 张） ── */
 const PCACHE = new Map();
-function preloadFig(k){
-  if(k < 0 || k >= V.imgs.length) return;
-  const key = V.seq + ':' + k;
-  if(PCACHE.has(key)) return;
-  const im = new Image();
-  im.src = BASE + V.imgs[k];
-  PCACHE.set(key, im);
-  if(PCACHE.size > 3){
-    const oldest = PCACHE.keys().next().value;
-    PCACHE.delete(oldest);
+const QDIMG = { token: 0, abort: null, preCtrls: [], inflight: new Map(), target: '', curBlob: null };
+function qdSetLoadText(t){
+  const el = document.getElementById('vLoad'); if(!el) return;
+  if(t){ el.textContent = t; el.hidden = false; } else { el.hidden = true; }
+}
+function qdProgress(url, rec, tot){
+  if(QDIMG.target !== url) return;
+  qdSetLoadText(tot ? '載入中 ' + (rec / 1048576).toFixed(1) + ' / ' + (tot / 1048576).toFixed(1) + ' MB' : '載入中 ' + (rec / 1048576).toFixed(1) + ' MB');
+}
+async function qdFetchBlob(url, signal){
+  const resp = await fetch(url, { signal, cache: 'force-cache' });
+  if(!resp.ok) throw new Error('HTTP ' + resp.status);
+  const total = parseInt(resp.headers.get('Content-Length') || '0', 10) || 0;
+  if(!resp.body || !resp.body.getReader){
+    const blob = await resp.blob();
+    qdProgress(url, blob.size, total || blob.size);
+    return URL.createObjectURL(blob);
+  }
+  const reader = resp.body.getReader(); const chunks = []; let rec = 0; let last = 0;
+  while(true){
+    const r = await reader.read(); if(r.done) break;
+    chunks.push(r.value); rec += r.value.length;
+    const now = performance.now();
+    if(now - last > 120){ last = now; qdProgress(url, rec, total); }
+  }
+  qdProgress(url, rec, total || rec);
+  return URL.createObjectURL(new Blob(chunks, { type: resp.headers.get('Content-Type') || 'image/jpeg' }));
+}
+function qdTrimCache(){
+  while(PCACHE.size > 3){
+    let victim = null;
+    for(const [k, v] of PCACHE){ if(v !== QDIMG.curBlob){ victim = [k, v]; break; } }
+    if(!victim) break;
+    PCACHE.delete(victim[0]);
+    try { URL.revokeObjectURL(victim[1]); } catch(e){}
   }
 }
-function clearCache(){ PCACHE.clear(); }
+function qdGetBlob(url, signal){
+  if(PCACHE.has(url)){ const obj = PCACHE.get(url); PCACHE.delete(url); PCACHE.set(url, obj); return Promise.resolve(obj); }
+  if(QDIMG.inflight.has(url)) return QDIMG.inflight.get(url);
+  const p = qdFetchBlob(url, signal).then(obj => {
+    QDIMG.inflight.delete(url); PCACHE.set(url, obj); qdTrimCache(); return obj;
+  }).catch(err => { QDIMG.inflight.delete(url); throw err; });
+  QDIMG.inflight.set(url, p);
+  return p;
+}
+function qdClearCache(){
+  if(QDIMG.abort){ try{ QDIMG.abort.abort(); }catch(e){} QDIMG.abort = null; }
+  QDIMG.preCtrls.forEach(c => { try{ c.abort(); }catch(e){} }); QDIMG.preCtrls = [];
+  QDIMG.inflight.clear();
+  PCACHE.forEach(u => { try{ URL.revokeObjectURL(u); }catch(e){} }); PCACHE.clear();
+  QDIMG.curBlob = null; QDIMG.target = ''; QDIMG.token++;
+  qdSetLoadText('');
+  const img = document.getElementById('vimg'); if(img) img.classList.remove('qd-loading');
+}
+function loadQdNetImg(url, onReady){
+  const img = document.getElementById('vimg'); if(!img) return;
+  const token = ++QDIMG.token; QDIMG.target = url;
+  if(QDIMG.abort){ try{ QDIMG.abort.abort(); }catch(e){} QDIMG.abort = null; }
+  qdSetLoadText('載入中…'); img.classList.add('qd-loading');
+  const finish = () => {
+    if(token !== QDIMG.token) return;
+    img.classList.remove('qd-loading'); qdSetLoadText('');
+    if(onReady) onReady();
+  };
+  const fail = () => {
+    if(token !== QDIMG.token) return;
+    img.classList.remove('qd-loading'); qdSetLoadText(''); toast('影像載入失敗');
+  };
+  const direct = () => {
+    if(token !== QDIMG.token) return;
+    img.onload = finish; img.onerror = fail; img.src = url;
+    if(img.complete && img.naturalWidth) finish();
+  };
+  const ctrl = new AbortController(); QDIMG.abort = ctrl;
+  qdGetBlob(url, ctrl.signal).then(obj => {
+    if(token !== QDIMG.token) return;
+    QDIMG.abort = null; QDIMG.curBlob = obj;
+    img.onload = finish; img.onerror = fail; img.src = obj;
+    if(img.complete && img.naturalWidth) finish();
+  }).catch(err => {
+    if(err && err.name === 'AbortError') return;
+    if(token !== QDIMG.token) return;
+    QDIMG.abort = null; direct();
+  });
+}
+function preloadFig(k){
+  if(k < 0 || k >= V.imgs.length) return;
+  const url = BASE + V.imgs[k];
+  if(!url || PCACHE.has(url) || QDIMG.inflight.has(url)) return;
+  const ctrl = new AbortController(); QDIMG.preCtrls.push(ctrl);
+  qdGetBlob(url, ctrl.signal).catch(() => {});
+}
+function clearCache(){ qdClearCache(); }
 
 
 (function detectEmbed(){
@@ -1350,6 +1429,12 @@ window.addEventListener('message', e => {
   if(window.self === window.top) return;
   if(d.type === 'zt-nav-get' && d.coll === 'qd'){ try { window.parent.postMessage(svNavData(), '*'); } catch(err){} }
   else if(d.type === 'zt-nav-open' && d.coll === 'qd' && d.key != null){ const p = svQdPayload(d.key, 0); if(p) svPost(p); }
+});
+
+window.addEventListener('message', e => {
+  const d = e.data || {};
+  if(window.self === window.top) return;
+  if(d.type === 'zt-open-first' && d.coll === 'qd'){ const f = FUNS.find(x => x[2] > 0); if(f){ const p = svQdPayload(f[0], 0); if(p) svPost(p); } }
 });
 
 function rvOpenContext(ctx){

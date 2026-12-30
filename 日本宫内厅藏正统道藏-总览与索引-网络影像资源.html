@@ -193,6 +193,13 @@ footer a.src{color:var(--accent);border-bottom:1px solid var(--accent-soft);padd
   .vstage img{display:block;margin:0 auto;background:#0d0c0b}
   .vstage.fit-h img{height:calc(100vh - 112px);width:auto;max-width:none}
   .vstage.fit-w img{width:100%;height:auto}
+  .vstage .v-grid{display:flex;flex-direction:column;align-items:flex-end;width:max-content;margin:0 auto}
+  .vstage .v-row{display:flex;flex-direction:row;direction:rtl;align-items:flex-start;gap:14px;flex:0 0 auto}
+  .vstage .v-cell{position:relative;flex:0 0 auto;background:#fff;border-radius:3px;box-shadow:0 44px 80px rgba(0,0,0,.78),0 4px 14px rgba(0,0,0,.5);line-height:0;direction:ltr}
+  #vstage .v-cell img{display:block;width:100%;height:100%;margin:0;border-radius:0;box-shadow:none;background:#fff}
+  .vstage .v-cell.on{outline:2px solid var(--gl-accent);outline-offset:2px}
+  .vstage .v-no{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);font-size:10px;color:var(--gl-txt-3);line-height:1;white-space:nowrap}
+  .v-cols-custom{width:52px;padding:0 6px;text-align:center}
   .vthumbs{flex:0 0 auto;display:flex;gap:4px;padding:8px 14px;overflow-x:auto;background:rgba(255,255,255,.05);border-top:1px solid rgba(255,255,255,.12)}
   .vth{border:1px solid rgba(255,255,255,.18);background:transparent;color:#b8ad96;border-radius:2px;min-width:42px;padding:4px 8px;font-family:var(--f-kai);font-size:12px;cursor:pointer;font-variant-numeric:tabular-nums}
   .vth:hover{border-color:rgba(255,255,255,.45);color:#f2ead9}
@@ -754,7 +761,7 @@ footer a.src{color:var(--accent);border-bottom:1px solid var(--accent-soft);padd
   <p><b class="k">來源</b>日本宮内庁書陵部圖書寮文庫藏明正統十年內府刊《正統道藏》（書誌 ID A007074，函架番號 460.1），經「宮内庁書陵部収蔵漢籍集覧」數字化並以 IIIF 提供。<a class="src" href="https://db2.sido.keio.ac.jp/kanseki/bib_detail?bibid=007074" target="_blank" rel="noopener">館方條目 ↗</a>　影像權利歸宮内庁書陵部所有，本頁僅作目錄索引與取用導航。</p>
   <p><b class="k">結構</b>現存 4,139 帖，帖次按館方帖號升序連續編為第 1–4,139 帖；帖號自 007074-0001 至 007074-4182，其中 43 個號為館方編目跳空，並非缺佚。目次、函、卷次、經名與卷數均據館方 <code>bib_structure</code>、<code>bib_detail</code> 校定，書名、卷數後之括注（如「当部配本」「序例５卷」）歸入備註。子目 1,280 條、館方目次 5,268 條（合帖 178 帖，含合帖小經 267 條）。函依《千字文》，正統道藏原列 480 函、缺佚 39 函，另《萬曆續道藏》第 496「卿」函，合計原列 481 函、實存 442 函。每帖葉號自 0001 起連續，現存共 97,868 葉。</p>
   <p><b class="k">取用</b>影像採 IIIF Image API，連結形如 <code>…/007074-0001/tif/007074-0001-0001.tif/full/1200,/0/default.jpg</code>；解析度可選 600、900、1200、1646、2048 或原圖。內置閱覽器提供「下載本葉」：先嘗試取原圖下載，若受跨域限制則另開原圖，可於新視窗右鍵另存；另備「館方閱覽 ↗」入口。</p>
-  <p><b class="k">用法</b>快捷鍵 <code>/</code> 聚焦搜索，<code>Esc</code> 清空。帖次索引點「閱覽」、經目索引與函帖索引展開後點帖次連結，均可開啟內置閱覽器；<code>←</code>／<code>A</code>、<code>→</code>／<code>D</code> 翻葉（不跨帖），<code>↑</code>／<code>W</code>、<code>↓</code>／<code>S</code> 換帖，<code>Home</code>／<code>End</code> 首末葉，<code>Esc</code> 關閉。</p>
+  <p><b class="k">用法</b>快捷鍵 <code>/</code> 聚焦搜索，<code>Esc</code> 清空。帖次索引點「閱覽」、經目索引與函帖索引展開後點帖次連結，均可開啟內置閱覽器；頂欄可切換每屏 1／2／3／4／6／8 葉或自訂 1–16 葉同屏（單行由右至左、等高排列，超出視窗可拖拽）；<code>←</code>／<code>A</code>、<code>→</code>／<code>D</code> 翻葉（多葉同屏時按整屏翻頁，不跨帖），<code>↑</code>／<code>W</code>、<code>↓</code>／<code>S</code> 換帖，<code>Home</code>／<code>End</code> 首末葉，<code>Esc</code> 關閉。</p>
 </footer>
 <div class="toast" id="toast"></div>
 <div class="viewer" id="viewer" hidden data-scheme="dian">
@@ -777,8 +784,22 @@ footer a.src{color:var(--accent);border-bottom:1px solid var(--accent-soft);padd
         <option value="2048">2048 px</option>
         <option value="full">原圖</option>
       </select>
-      <button class="vbtn" onclick="vMode('fit-h')">適合高度</button>
       <button class="vbtn" onclick="vMode('fit-w')">適合寬度</button>
+      <select id="vCols" class="vsel" title="每屏顯示葉數" onchange="vColsChange(this)">
+        <option value="1">單葉</option>
+        <option value="2">2 葉</option>
+        <option value="3">3 葉</option>
+        <option value="4">4 葉</option>
+        <option value="6">6 葉</option>
+        <option value="8">8 葉</option>
+        <option value="custom">自訂</option>
+      </select>
+      <input id="vColsCustom" class="vsel v-cols-custom" type="number" min="1" max="16" value="4" title="自訂每屏葉數（1–16）" hidden onkeydown="if(event.key==='Escape'){event.stopPropagation();this.blur();return;} if(event.key==='Enter'){event.preventDefault();setVCols(this.value);this.blur()}" onchange="setVCols(this.value)" onblur="if(!this.hidden) setVCols(this.value)">
+      <select id="vCover" class="vsel" title="封面單獨顯示" hidden onchange="setVCover(this.value)">
+        <option value="0">不單獨</option>
+        <option value="1">首葉單獨</option>
+        <option value="2">前兩葉單獨</option>
+      </select>
       <button class="vbtn" onclick="dlLeaf()">下載本葉</button>
       <button class="vbtn rv-panel-toggle" type="button" onclick="toggleViewerPanel()">調校</button>
       <button class="vbtn" onclick="vClose()">關閉</button>
@@ -800,9 +821,9 @@ footer a.src{color:var(--accent);border-bottom:1px solid var(--accent-soft);padd
   <section class="vmain">
     <div class="vstage-wrap">
       <div class="vtag"><i></i><span id="rvTag">—</span></div>
-      <button class="vnavbtn prev" type="button" onclick="vGo(V.idx-1)" title="上一葉">‹</button>
-      <div class="vstage fit-h" id="vstage"><img id="vimg" alt="" draggable="false" decoding="async"></div>
-      <button class="vnavbtn next" type="button" onclick="vGo(V.idx+1)" title="下一葉">›</button>
+      <button class="vnavbtn prev" type="button" onclick="vStep(-1)" title="上一項">‹</button>
+      <div class="vstage fit-h" id="vstage"><img id="vimg" alt="" draggable="false" decoding="async"><div id="vGrid" class="v-grid" hidden></div></div>
+      <button class="vnavbtn next" type="button" onclick="vStep(1)" title="下一項">›</button>
       <div class="vhud">
         <button type="button" onclick="rvStepZoom(-1)" title="縮小">−</button>
         <span class="val" id="vZoom">100%</span>
@@ -1173,9 +1194,240 @@ document.addEventListener('click', e => {
 });
 renderVol();
 
-/* ── 内置阅览器（单叶） ── */
-const V = { v:0, pages:0, idx:0, res:'1200' };
+/* ── 內置閱覽器（單葉／多葉同屏） ── */
+const V = { v:0, pages:0, idx:0, res:'1200', cols:1, cover:1, multi:null, pending:null };
 let ZOOM = 1;
+let vMultiSeq = 0;
+try { const kc = parseInt(localStorage.getItem('dz-keio-cols') || '1', 10); if(kc >= 1 && kc <= 16) V.cols = kc; } catch(e){}
+try { const km = parseInt(localStorage.getItem('dz-keio-cover') || '1', 10); if(km >= 0 && km <= 2) V.cover = km; } catch(e){}
+function vGroupAt(f, n, total, cover){
+  const tot = Math.max(total || 0, 0);
+  if(!tot) return { start:0, count:0 };
+  f = Math.min(Math.max(f | 0, 0), tot - 1);
+  const c = Math.min(Math.max(cover || 0, 0), tot);
+  if(c > 0 && f < c) return { start:0, count:c };
+  const base = c > 0 ? c : 0;
+  const start = base + Math.floor((f - base) / n) * n;
+  return { start, count: Math.min(n, tot - start) };
+}
+function vGroupStarts(n, total, cover){
+  const tot = Math.max(total || 0, 0);
+  const out = [];
+  if(!tot) return out;
+  const c = Math.min(Math.max(cover || 0, 0), tot);
+  if(c > 0) out.push(0);
+  for(let s = c; s < tot; s += n) out.push(s);
+  if(!out.length) out.push(0);
+  return out;
+}
+function vStepGroup(focus, n, total, cover, delta){
+  const g = vGroupAt(focus, n, total, cover);
+  const starts = vGroupStarts(n, total, cover);
+  const i = starts.indexOf(g.start);
+  const j = i + delta;
+  if(i < 0 || j < 0 || j >= starts.length) return null;
+  return starts[j];
+}
+function vColsActive(){ return V.cols > 1 && V.pages > 1; }
+function vSyncCols(){
+  const sel = $('#vCols'), inp = $('#vColsCustom');
+  if(!sel) return;
+  const preset = [1, 2, 3, 4, 6, 8];
+  const v = V.cols || 1;
+  sel.value = preset.indexOf(v) >= 0 ? String(v) : 'custom';
+  if(inp){ inp.hidden = sel.value !== 'custom'; inp.value = String(v); }
+  const cov = $('#vCover');
+  if(cov){
+    const show = V.cols > 1 && (V.pages || 0) > 1;
+    cov.hidden = !show;
+    if(show) cov.value = String(V.cover != null ? V.cover : 1);
+  }
+}
+function setVCover(v){
+  v = Math.min(Math.max(parseInt(v, 10) || 0, 0), 2);
+  if(v === V.cover){ vSyncCols(); return; }
+  V.cover = v;
+  try { localStorage.setItem('dz-keio-cover', String(v)); } catch(e){}
+  vSyncCols();
+  const view = $('#viewer');
+  if(!view || view.hidden || !V.pages) return;
+  ZOOM = 1;
+  vGo(V.idx);
+}
+function vColsChange(sel){
+  const inp = $('#vColsCustom');
+  if(sel.value === 'custom'){
+    if(inp){ inp.hidden = false; inp.value = String(V.cols || 4); try { inp.focus(); inp.select(); } catch(e){} }
+    return;
+  }
+  if(inp) inp.hidden = true;
+  setVCols(sel.value);
+}
+function setVCols(n){
+  n = Math.min(Math.max(parseInt(n, 10) || 1, 1), 16);
+  if(n === V.cols){ vSyncCols(); return; }
+  V.cols = n;
+  try { localStorage.setItem('dz-keio-cols', String(n)); } catch(e){}
+  vSyncCols();
+  const view = $('#viewer');
+  if(!view || view.hidden || !V.pages) return;
+  ZOOM = 1;
+  vGo(V.idx);
+}
+function vUpdateNav(){
+  if(vColsActive()){
+    const g = vGroupAt(V.idx, V.cols, V.pages, V.cover);
+    const ge = g.start + g.count - 1;
+    $('#vCount').textContent = (g.count > 1 ? ((g.start + 1) + '–' + (ge + 1)) : String(g.start + 1)) + ' / ' + V.pages;
+  } else {
+    $('#vCount').textContent = (V.idx + 1) + ' / ' + V.pages;
+  }
+}
+function vCancelPending(){
+  vMultiSeq++;
+  if(V.pending){
+    V.pending.forEach(it => {
+      if(!it) return;
+      if(it._cancel){ try { it._cancel(); } catch(e){} }
+      if(it.img){ try { it.img.onload = null; it.img.onerror = null; it.img.src = ''; } catch(e){} }
+    });
+    V.pending = null;
+  }
+  V.multi = null;
+}
+function vLayoutMulti(){
+  const st = $('#vstage'), g = V.multi;
+  if(!st || !g) return;
+  const n = g.items.length;
+  if(!n) return;
+  const gapX = 14;
+  const aspects = g.items.map(it => it.aspect || 1);
+  const aspectSum = aspects.reduce((a, b) => a + b, 0) || 1;
+  const W = Math.max(160, st.clientWidth - 104), H = Math.max(160, st.clientHeight - 112);
+  const fitW = st.classList.contains('fit-w');
+  let boxH;
+  if(fitW) boxH = (W * ZOOM - gapX * (n - 1)) / aspectSum;
+  else boxH = H * ZOOM;
+  boxH = Math.max(8, boxH);
+  const widths = aspects.map(a => boxH * a);
+  const totalW = widths.reduce((a, b) => a + b, 0) + gapX * (n - 1);
+  g.grid.style.width = totalW.toFixed(2) + 'px';
+  g.grid.style.gap = '0px';
+  const rowEl = g.grid.querySelector('.v-row');
+  const cells = rowEl ? [...rowEl.querySelectorAll('.v-cell')] : [];
+  cells.forEach((cell, k) => {
+    cell.style.width = (widths[k] || 8).toFixed(2) + 'px';
+    cell.style.height = boxH.toFixed(2) + 'px';
+  });
+  const zv = document.getElementById('vZoom');
+  if(zv) zv.textContent = Math.round(ZOOM * 100) + '%';
+}
+function vFocusMulti(){
+  const grid = $('#vGrid');
+  if(!grid) return;
+  const on = grid.querySelector('.v-cell.on');
+  if(on && on.scrollIntoView) on.scrollIntoView({ block:'nearest', inline:'nearest' });
+}
+function vStep(delta){
+  if(!V.pages) return;
+  if(vColsActive()){
+    const next = vStepGroup(V.idx, V.cols, V.pages, V.cover, delta);
+    if(next != null) vGo(next);
+    return;
+  }
+  vGo(V.idx + delta);
+}
+async function vRenderMulti(){
+  const total = V.pages || 0;
+  if(!total) return;
+  const n = V.cols;
+  const focus = Math.min(Math.max(V.idx, 0), total - 1);
+  const grp = vGroupAt(focus, n, total, V.cover);
+  const gs = grp.start;
+  const count = grp.count;
+  const grid = $('#vGrid');
+  const st = $('#vstage');
+  const imgSingle = $('#vimg');
+  if(V.multi && V.multi.v === V.v && V.multi.res === V.res && V.multi.cover === V.cover && V.multi.start === gs && V.multi.count === count && V.multi.grid === grid && V.multi.items.every(it => !it.img || it.img.parentNode)){
+    V.multi.items.forEach(it => {
+      if(!it.img || !it.img.parentNode) return;
+      it.img.parentNode.classList.toggle('on', it.pno === V.idx + 1);
+    });
+    imgSingle.hidden = true;
+    grid.hidden = false;
+    vLayoutMulti();
+    vFocusMulti();
+    st.scrollTop = 0;
+    return;
+  }
+  vCancelPending();
+  const seq = ++vMultiSeq;
+  imgSingle.hidden = true;
+  grid.hidden = false;
+  grid.innerHTML = '';
+  loadTip(true);
+  const tip = document.getElementById('vLoad');
+  if(tip){ tip.textContent = '載入中 0 / ' + count; tip.hidden = false; }
+  const items = new Array(count).fill(null);
+  V.pending = items;
+  let done = 0;
+  const loadOne = k => new Promise(resolve => {
+    const pno = gs + k + 1;
+    const img = new Image();
+    img.alt = '第 ' + pno + ' 葉';
+    img.draggable = false;
+    img.decoding = 'async';
+    let settled = false;
+    const finish = ok => {
+      if(settled) return;
+      settled = true;
+      done++;
+      if(seq === vMultiSeq){
+        const el = document.getElementById('vLoad');
+        if(el) el.textContent = done < count ? '載入中 ' + done + ' / ' + count : '載入中…';
+      }
+      resolve(ok ? { pno, img, aspect: (img.naturalWidth || 1) / (img.naturalHeight || 1) } : null);
+    };
+    const rec = { pno, img, aspect: 1, _cancel: () => finish(false) };
+    items[k] = rec;
+    img.onload = () => finish(true);
+    img.onerror = () => finish(false);
+    img.src = imgUrl(V.v, pno, V.res);
+    if(img.complete && img.naturalWidth) finish(true);
+  });
+  const loaded = await Promise.all(Array.from({ length: count }, (_, k) => loadOne(k)));
+  if(seq !== vMultiSeq || $('#viewer').hidden) return;
+  V.pending = null;
+  loadTip(false);
+  const rowEl = document.createElement('div');
+  rowEl.className = 'v-row';
+  rowEl.style.gap = '14px';
+  loaded.forEach((it, k) => {
+    const pno = gs + k + 1;
+    const cell = document.createElement('div');
+    cell.className = 'v-cell' + (pno === V.idx + 1 ? ' on' : '');
+    cell.dataset.pno = String(pno);
+    if(it && it.img){
+      it.img.style.width = '100%';
+      it.img.style.height = '100%';
+      it.img.style.margin = '0';
+      cell.appendChild(it.img);
+    }
+    const lab = document.createElement('span');
+    lab.className = 'v-no';
+    lab.textContent = '第 ' + pno + ' 葉';
+    cell.appendChild(lab);
+    rowEl.appendChild(cell);
+  });
+  grid.appendChild(rowEl);
+  V.multi = {
+    v: V.v, res: V.res, cover: V.cover, start: gs, count, grid,
+    items: loaded.map((it, k) => it ? { pno: it.pno, img: it.img, aspect: it.aspect } : { pno: gs + k + 1, img: null, aspect: 1 })
+  };
+  vLayoutMulti();
+  vFocusMulti();
+  st.scrollTop = 0;
+}
 /* 側欄帖次區：列出全部帖次，每頁 10 帖 */
 const VS = { rows:[], page:1, per:10, cur:-1 };
 function vsLoad(v){
@@ -1235,6 +1487,11 @@ const n0 = es.length ? NAMES[es[0][1]] : null;
 const jl = es.length ? juanLabel(es[0][2]) : '';
 $('#vTitle').textContent = '第 ' + p4(r ? r[2] : 0) + ' 帖' + (n0 ? ' · ' + n0[0] + (jl ? ' ' + jl : '') : '') + (es.length > 1 ? ' 等' : '');
 $('#vres').value = V.res;
+vCancelPending();
+$('#vGrid').innerHTML = ''; $('#vGrid').hidden = true; $('#vimg').hidden = false;
+$('#vstage').className = 'vstage fit-h';
+ZOOM = 1;
+vSyncCols();
 clearCache();
 $('#rvFootSrc').href = viewerUrl(v);
 $('#vthumbs').innerHTML = Array.from({length: pages}, (_, i) =>
@@ -1258,13 +1515,27 @@ function vGo(i){
   } catch(e){}
   const img = $('#vimg'), st = $('#vstage');
   ZOOM = 1;
+  if(vColsActive()){
+    img.hidden = true;
+    $('#vGrid').hidden = false;
+    vRenderMulti();
+    vUpdateNav();
+    document.querySelectorAll('.vth').forEach(b => b.classList.toggle('on', +b.dataset.i === V.idx));
+    const actM = document.querySelector('.vth.on');
+    if(actM) actM.scrollIntoView({block:'nearest', inline:'center'});
+    return;
+  }
+  vCancelPending();
+  img.hidden = false;
+  $('#vGrid').hidden = true;
+  $('#vGrid').innerHTML = '';
   img.style.height = ''; img.style.width = '';
   loadTip(true);
   img.onload = () => { applyZoom(); loadTip(false); };
   img.onerror = () => { loadTip(false); toast('影像載入失敗'); };
   const u = imgUrl(V.v, V.idx + 1, V.res);
   img.src = u;
-  $('#vCount').textContent = (V.idx + 1) + ' / ' + V.pages;
+  vUpdateNav();
   document.querySelectorAll('.vth').forEach(b => b.classList.toggle('on', +b.dataset.i === V.idx));
   const act = document.querySelector('.vth.on');
   if(act) act.scrollIntoView({block:'nearest', inline:'center'});
@@ -1275,14 +1546,24 @@ function vGo(i){
 }
 function vClose(){
   ztCloseZone();
-  clearCache(); $('#vthumbs').innerHTML = ''; $('#viewer').hidden = true;
+  vCancelPending();
+  clearCache();
+  $('#vGrid').innerHTML = ''; $('#vGrid').hidden = true;
+  $('#vthumbs').innerHTML = ''; $('#viewer').hidden = true;
   document.body.style.overflow = '';
-  $('#vimg').removeAttribute('src');
+  $('#vimg').removeAttribute('src'); $('#vimg').hidden = false;
+  loadTip(false);
   ZOOM = 1; $('#vimg').style.height = ''; $('#vimg').style.width = '';
 }
 function vMode(m){
   $('#vstage').className = 'vstage ' + m;
   ZOOM = 1;
+  if(vColsActive() && V.multi){
+    vLayoutMulti();
+    vFocusMulti();
+    $('#vstage').scrollTop = 0;
+    return;
+  }
   const img = $('#vimg');
   img.style.height = ''; img.style.width = '';
   applyZoom();
@@ -1295,8 +1576,14 @@ function loadTip(on){
 }
 
 function applyZoom(){
-  const img = $('#vimg'), st = $('#vstage');
-  if(!img || !st) return;
+  const st = $('#vstage');
+  if(!st) return;
+  if(vColsActive()){
+    if(V.multi) vLayoutMulti();
+    return;
+  }
+  const img = $('#vimg');
+  if(!img) return;
   if(st.classList.contains('fit-h')){
     const base = Math.max(240, st.clientHeight - 98);
     img.style.height = (base * ZOOM) + 'px';
@@ -1323,6 +1610,22 @@ if($('#vres')){
   st.addEventListener('wheel', e => {
     const v = document.getElementById('viewer');
     if(!v || v.hidden) return;
+    if(vColsActive() && V.multi){
+      e.preventDefault();
+      const r = st.getBoundingClientRect();
+      const ox = e.clientX - r.left, oy = e.clientY - r.top;
+      const ix = st.scrollLeft + ox, iy = st.scrollTop + oy;
+      const oldSW = st.scrollWidth || 1, oldSH = st.scrollHeight || 1;
+      const factor = e.deltaY < 0 ? 1.16 : 1 / 1.16;
+      const nz = Math.min(Math.max(ZOOM * factor, 0.25), 8);
+      if(Math.abs(nz - ZOOM) < 1e-4) return;
+      ZOOM = nz;
+      applyZoom();
+      const kw = (st.scrollWidth || 1) / oldSW, kh = (st.scrollHeight || 1) / oldSH;
+      st.scrollLeft = ix * kw - ox;
+      st.scrollTop = iy * kh - oy;
+      return;
+    }
     const img = document.getElementById('vimg');
     if(!img || !img.naturalWidth) return;
     e.preventDefault();
@@ -1393,8 +1696,8 @@ document.addEventListener('keydown', e => {
   const el = document.getElementById('viewer');
   if(!el || el.hidden) return;
   const k = e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  if(e.key === 'ArrowRight' || e.key === 'PageDown' || k === 'd'){ e.preventDefault(); vGo(V.idx + 1); }
-  else if(e.key === 'ArrowLeft' || e.key === 'PageUp' || k === 'a'){ e.preventDefault(); vGo(V.idx - 1); }
+  if(e.key === 'ArrowRight' || e.key === 'PageDown' || k === 'd'){ e.preventDefault(); vStep(1); }
+  else if(e.key === 'ArrowLeft' || e.key === 'PageUp' || k === 'a'){ e.preventDefault(); vStep(-1); }
   else if(e.key === 'ArrowUp' || k === 'w'){ e.preventDefault(); stepTie(-1); }
   else if(e.key === 'ArrowDown' || k === 's'){ e.preventDefault(); stepTie(1); }
   else if(e.key === 'Home'){ e.preventDefault(); vGo(0); }

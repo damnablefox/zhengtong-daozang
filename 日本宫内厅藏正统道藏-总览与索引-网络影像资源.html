@@ -194,8 +194,14 @@ footer a.src{color:var(--accent);border-bottom:1px solid var(--accent-soft);padd
   .vstage.fit-h img{height:calc(100vh - 112px);width:auto;max-width:none}
   .vstage.fit-w img{width:100%;height:auto}
   .vstage .v-grid{display:flex;flex-direction:column;align-items:flex-end;width:max-content;margin:0 auto}
-  .vstage .v-row{display:flex;flex-direction:row;direction:rtl;align-items:flex-start;gap:14px;flex:0 0 auto}
+  .vstage.v-multi{direction:rtl}
+  .vstage.v-multi .v-grid{margin:0}
+  .vstage .v-row{display:flex;flex-direction:row;direction:rtl;align-items:flex-start;gap:14px;flex:0 0 auto;width:100%}
   .vstage .v-cell{position:relative;flex:0 0 auto;background:#fff;border-radius:3px;box-shadow:0 44px 80px rgba(0,0,0,.78),0 4px 14px rgba(0,0,0,.5);line-height:0;direction:ltr}
+  .vstage .v-cell.v-cell-loading{background:var(--gl-accent-soft);background:color-mix(in srgb,var(--gl-accent) 22%,#0c131a);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gl-accent) 48%,transparent),0 10px 26px rgba(0,0,0,.28)}
+  .vstage .v-cell.v-cell-loading img{visibility:hidden!important}
+  .vstage .v-cell.v-cell-loading::after{content:"載入中…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--gl-accent-2);font-family:var(--f-kai);font-size:12px;letter-spacing:.16em;line-height:1;pointer-events:none}
+  .vstage .v-cell.v-cell-loading .v-no{color:var(--gl-accent-2)}
   #vstage .v-cell img{display:block;width:100%;height:100%;margin:0;border-radius:0;box-shadow:none;background:#fff}
   .vstage .v-cell.on{outline:2px solid var(--gl-accent);outline-offset:2px}
   .vstage .v-no{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);font-size:10px;color:var(--gl-txt-3);line-height:1;white-space:nowrap}
@@ -593,7 +599,7 @@ footer a.src{color:var(--accent);border-bottom:1px solid var(--accent-soft);padd
   /* ── 底欄 ── */
   .vfoot{
     grid-area:foot;position:relative;z-index:4;display:flex;align-items:center;gap:16px;min-height:28px;padding:0 4px;
-    font-size:10.5px;color:var(--gl-txt-3);letter-spacing:.05em;
+    border-top:0;line-height:normal;font-size:10.5px;color:var(--gl-txt-3);letter-spacing:.05em;
   }
   .vfoot-src{color:var(--gl-accent-2);text-decoration:none;font-family:var(--f-kai);font-size:11px;letter-spacing:.06em;border-bottom:1px solid transparent;transition:.18s;white-space:nowrap}
   .vfoot-src:hover{color:#fff;border-bottom-color:var(--gl-accent-2)}
@@ -1195,7 +1201,7 @@ document.addEventListener('click', e => {
 renderVol();
 
 /* ── 內置閱覽器（單葉／多葉同屏） ── */
-const V = { v:0, pages:0, idx:0, res:'1200', cols:1, cover:1, multi:null, pending:null };
+const V = { v:0, pages:0, idx:0, res:'1200', cols:1, cover:1, multi:null, pending:null, multiPin:false };
 let ZOOM = 1;
 let vMultiSeq = 0;
 try { const kc = parseInt(localStorage.getItem('dz-keio-cols') || '1', 10); if(kc >= 1 && kc <= 16) V.cols = kc; } catch(e){}
@@ -1294,6 +1300,13 @@ function vCancelPending(){
     V.pending = null;
   }
   V.multi = null;
+  V.multiPin = false;
+}
+function vPinRight(){
+  const st = $('#vstage');
+  if(!st) return;
+  st.scrollLeft = 0;
+  st.scrollTop = 0;
 }
 function vLayoutMulti(){
   const st = $('#vstage'), g = V.multi;
@@ -1301,7 +1314,7 @@ function vLayoutMulti(){
   const n = g.items.length;
   if(!n) return;
   const gapX = 14;
-  const aspects = g.items.map(it => it.aspect || 1);
+  const aspects = g.items.map(it => it.aspect || 1.4);
   const aspectSum = aspects.reduce((a, b) => a + b, 0) || 1;
   const W = Math.max(160, st.clientWidth - 104), H = Math.max(160, st.clientHeight - 112);
   const fitW = st.classList.contains('fit-w');
@@ -1321,6 +1334,7 @@ function vLayoutMulti(){
   });
   const zv = document.getElementById('vZoom');
   if(zv) zv.textContent = Math.round(ZOOM * 100) + '%';
+  if(g.loading && V.multiPin) vPinRight();
 }
 function vFocusMulti(){
   const grid = $('#vGrid');
@@ -1356,8 +1370,8 @@ async function vRenderMulti(){
     imgSingle.hidden = true;
     grid.hidden = false;
     vLayoutMulti();
-    vFocusMulti();
-    st.scrollTop = 0;
+    if(V.multi.loading){ if(V.multiPin) vPinRight(); }
+    else { vFocusMulti(); st.scrollTop = 0; }
     return;
   }
   vCancelPending();
@@ -1365,68 +1379,85 @@ async function vRenderMulti(){
   imgSingle.hidden = true;
   grid.hidden = false;
   grid.innerHTML = '';
-  loadTip(true);
-  const tip = document.getElementById('vLoad');
-  if(tip){ tip.textContent = '載入中 0 / ' + count; tip.hidden = false; }
-  const items = new Array(count).fill(null);
-  V.pending = items;
-  let done = 0;
-  const loadOne = k => new Promise(resolve => {
+  const rowEl = document.createElement('div');
+  rowEl.className = 'v-row';
+  rowEl.style.gap = '14px';
+  const loaded = [];
+  for(let k = 0; k < count; k++){
     const pno = gs + k + 1;
+    const cell = document.createElement('div');
+    cell.className = 'v-cell v-cell-loading' + (pno === V.idx + 1 ? ' on' : '');
+    cell.dataset.pno = String(pno);
     const img = new Image();
     img.alt = '第 ' + pno + ' 葉';
     img.draggable = false;
     img.decoding = 'async';
-    let settled = false;
-    const finish = ok => {
-      if(settled) return;
-      settled = true;
-      done++;
-      if(seq === vMultiSeq){
-        const el = document.getElementById('vLoad');
-        if(el) el.textContent = done < count ? '載入中 ' + done + ' / ' + count : '載入中…';
-      }
-      resolve(ok ? { pno, img, aspect: (img.naturalWidth || 1) / (img.naturalHeight || 1) } : null);
-    };
-    const rec = { pno, img, aspect: 1, _cancel: () => finish(false) };
-    items[k] = rec;
-    img.onload = () => finish(true);
-    img.onerror = () => finish(false);
-    img.src = imgUrl(V.v, pno, V.res);
-    if(img.complete && img.naturalWidth) finish(true);
-  });
-  const loaded = await Promise.all(Array.from({ length: count }, (_, k) => loadOne(k)));
-  if(seq !== vMultiSeq || $('#viewer').hidden) return;
-  V.pending = null;
-  loadTip(false);
-  const rowEl = document.createElement('div');
-  rowEl.className = 'v-row';
-  rowEl.style.gap = '14px';
-  loaded.forEach((it, k) => {
-    const pno = gs + k + 1;
-    const cell = document.createElement('div');
-    cell.className = 'v-cell' + (pno === V.idx + 1 ? ' on' : '');
-    cell.dataset.pno = String(pno);
-    if(it && it.img){
-      it.img.style.width = '100%';
-      it.img.style.height = '100%';
-      it.img.style.margin = '0';
-      cell.appendChild(it.img);
-    }
+    img.style.width = '100%';
+    img.style.height = '100%';
+    img.style.margin = '0';
+    img.style.visibility = 'hidden';
+    cell.appendChild(img);
     const lab = document.createElement('span');
     lab.className = 'v-no';
     lab.textContent = '第 ' + pno + ' 葉';
     cell.appendChild(lab);
     rowEl.appendChild(cell);
-  });
+    loaded.push({ pno, img, aspect: 1.4, cell, loaded: false });
+  }
   grid.appendChild(rowEl);
-  V.multi = {
-    v: V.v, res: V.res, cover: V.cover, start: gs, count, grid,
-    items: loaded.map((it, k) => it ? { pno: it.pno, img: it.img, aspect: it.aspect } : { pno: gs + k + 1, img: null, aspect: 1 })
-  };
+  V.multi = { v: V.v, res: V.res, cover: V.cover, start: gs, count, grid, loading: true, items: loaded };
+  V.multiPin = true;
+  V.pending = loaded;
   vLayoutMulti();
-  vFocusMulti();
-  st.scrollTop = 0;
+  vPinRight();
+  loadTip(true);
+  const tip = document.getElementById('vLoad');
+  if(tip){ tip.textContent = '載入中 0 / ' + count; tip.hidden = false; }
+  let done = 0;
+  const tasks = loaded.map(rec => new Promise(resolve => {
+    let settled = false;
+    const finish = ok => {
+      if(settled) return;
+      settled = true;
+      done++;
+      rec.loaded = ok;
+      if(seq === vMultiSeq && !$('#viewer').hidden && V.multi && V.multi.items.indexOf(rec) >= 0){
+        if(ok){
+          rec.aspect = (rec.img.naturalWidth || 1) / (rec.img.naturalHeight || 1) || 1.4;
+          rec.img.style.visibility = 'visible';
+          rec.cell.classList.remove('v-cell-loading');
+        } else {
+          rec.img.style.visibility = 'hidden';
+        }
+        const el = document.getElementById('vLoad');
+        if(el) el.textContent = done < count ? '載入中 ' + done + ' / ' + count : '載入中…';
+        vLayoutMulti();
+        if(done === count && V.multi.loading){
+          V.multi.loading = false;
+          V.multiPin = false;
+          loadTip(false);
+          vFocusMulti();
+          $('#vstage').scrollTop = 0;
+        }
+      }
+      resolve(ok ? rec : null);
+    };
+    rec._cancel = () => finish(false);
+    rec.img.onload = () => finish(true);
+    rec.img.onerror = () => finish(false);
+    rec.img.src = imgUrl(V.v, rec.pno, V.res);
+    if(rec.img.complete && rec.img.naturalWidth) finish(true);
+  }));
+  await Promise.all(tasks);
+  if(seq !== vMultiSeq || $('#viewer').hidden) return;
+  V.pending = null;
+  if(V.multi && V.multi.loading){
+    V.multi.loading = false;
+    V.multiPin = false;
+    loadTip(false);
+    vFocusMulti();
+    $('#vstage').scrollTop = 0;
+  }
 }
 /* 側欄帖次區：列出全部帖次，每頁 10 帖 */
 const VS = { rows:[], page:1, per:10, cur:-1 };
@@ -1478,6 +1509,20 @@ function ztCloseZone(){ if(ztEmbedded()) window.parent.postMessage({type:'zt-clo
 function openViewer(v, start){
 const pages = keioPages(v);
 if(!pages){ toast('該帖無葉數記錄'); return; }
+const view = $('#viewer'), img = $('#vimg');
+if(view && view.hidden && V.v === v && V.pages){
+  const multiReady = !!(V.multi && !V.multi.loading && V.multi.items && V.multi.items.every(it => it.loaded || (it.img && it.img.complete && it.img.naturalWidth)));
+  const ready = vColsActive() ? multiReady : !!(img && img.complete && img.naturalWidth > 0);
+  if(ready){
+    view.hidden = false;
+    document.body.style.overflow = 'hidden';
+    ztZone();
+    if(typeof start === 'number' && start >= 0 && start < pages && start !== V.idx) vGo(start);
+    else if(vColsActive()) vLayoutMulti();
+    else applyZoom();
+    return;
+  }
+}
 V.v = v; V.pages = pages;
 V.idx = (start > 0 && start < pages) ? start : 0;
 V.res = state.res;
@@ -1518,6 +1563,7 @@ function vGo(i){
   if(vColsActive()){
     img.hidden = true;
     $('#vGrid').hidden = false;
+    st.classList.add('v-multi');
     vRenderMulti();
     vUpdateNav();
     document.querySelectorAll('.vth').forEach(b => b.classList.toggle('on', +b.dataset.i === V.idx));
@@ -1526,6 +1572,7 @@ function vGo(i){
     return;
   }
   vCancelPending();
+  st.classList.remove('v-multi');
   img.hidden = false;
   $('#vGrid').hidden = true;
   $('#vGrid').innerHTML = '';
@@ -1546,17 +1593,23 @@ function vGo(i){
 }
 function vClose(){
   ztCloseZone();
+  const view = $('#viewer'), img = $('#vimg');
+  const multiReady = !!(V.multi && !V.multi.loading && V.multi.items && V.multi.items.every(it => it.loaded || (it.img && it.img.complete && it.img.naturalWidth)));
+  const ready = vColsActive() ? multiReady : !!(img && img.complete && img.naturalWidth > 0);
+  view.hidden = true;
+  document.body.style.overflow = '';
+  if(ready) return;
   vCancelPending();
   clearCache();
   $('#vGrid').innerHTML = ''; $('#vGrid').hidden = true;
-  $('#vthumbs').innerHTML = ''; $('#viewer').hidden = true;
-  document.body.style.overflow = '';
+  $('#vstage').classList.remove('v-multi');
+  $('#vthumbs').innerHTML = '';
   $('#vimg').removeAttribute('src'); $('#vimg').hidden = false;
   loadTip(false);
   ZOOM = 1; $('#vimg').style.height = ''; $('#vimg').style.width = '';
 }
 function vMode(m){
-  $('#vstage').className = 'vstage ' + m;
+  $('#vstage').className = 'vstage ' + m + (vColsActive() ? ' v-multi' : '');
   ZOOM = 1;
   if(vColsActive() && V.multi){
     vLayoutMulti();
@@ -1614,7 +1667,8 @@ if($('#vres')){
       e.preventDefault();
       const r = st.getBoundingClientRect();
       const ox = e.clientX - r.left, oy = e.clientY - r.top;
-      const ix = st.scrollLeft + ox, iy = st.scrollTop + oy;
+      const iy = st.scrollTop + oy;
+      const dRight = st.clientWidth - st.scrollLeft - ox;
       const oldSW = st.scrollWidth || 1, oldSH = st.scrollHeight || 1;
       const factor = e.deltaY < 0 ? 1.16 : 1 / 1.16;
       const nz = Math.min(Math.max(ZOOM * factor, 0.25), 8);
@@ -1622,7 +1676,7 @@ if($('#vres')){
       ZOOM = nz;
       applyZoom();
       const kw = (st.scrollWidth || 1) / oldSW, kh = (st.scrollHeight || 1) / oldSH;
-      st.scrollLeft = ix * kw - ox;
+      st.scrollLeft = st.clientWidth - dRight * kw - ox;
       st.scrollTop = iy * kh - oy;
       return;
     }
